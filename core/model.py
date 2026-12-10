@@ -43,10 +43,14 @@ def best_device() -> torch.device:
     return torch.device("cpu")
 
 
-def save_checkpoint(path: Path, model: nn.Module, classes: list[str], cfg: Config, metrics: dict):
+def save_checkpoint(path: Path, model: nn.Module, classes: list[str], cfg: Config, metrics: dict,
+                    display: dict | None = None, merged: dict | None = None):
+    """display: {class: label shown in the apps}; merged: {class: [dataset classes it covers]}.
+    The tuned decision rule ("inference") is added later by training.tune_thresholds."""
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save({"state_dict": model.state_dict(), "classes": classes,
-                "config": cfg.to_dict(), "metrics": metrics}, path)
+                "config": cfg.to_dict(), "metrics": metrics,
+                "display": display or {}, "merged": merged or {}}, path)
 
 
 class Predictor:
@@ -60,11 +64,38 @@ class Predictor:
         self.classes: list[str] = ckpt["classes"]
         self.feat_cfg = FeatureConfig(**ckpt["config"]["features"])
         self.metrics = ckpt.get("metrics", {})
+        self.display_names: dict[str, str] = ckpt.get("display", {})
+        self.merged: dict[str, list[str]] = ckpt.get("merged", {})
+        # decision rule tuned on the validation split (training.tune_thresholds), if any:
+        # {"confidence_threshold": .., "margin": .., ...}
+        self.inference: dict = ckpt.get("inference", {})
         self.device = device or best_device()
         self.model = SignTransformer(len(self.classes), self.feat_cfg.seq_len,
                                      ModelConfig(**ckpt["config"]["model"]))
         self.model.load_state_dict(ckpt["state_dict"])
         self.model.to(self.device).eval()
+
+    def display(self, label: str | None) -> str:
+        """Label to show for a class, e.g. "PAIN / HURT" for a merged class."""
+        if not label:
+            return ""
+        if label == BACKGROUND_LABEL:
+            return "(background)"
+        return self.display_names.get(label, label.upper())
+
+    def apply_thresholds(self, cfg, threshold: float | None = None, margin: float | None = None):
+        """Set cfg.confidence_threshold / cfg.margin: explicit values (CLI flags) win, then the
+        values stored in this checkpoint, else cfg keeps its defaults. Returns where they came from."""
+        source = "default"
+        if "confidence_threshold" in self.inference:
+            cfg.confidence_threshold = float(self.inference["confidence_threshold"])
+            cfg.margin = float(self.inference["margin"])
+            source = "checkpoint"
+        if threshold is not None:
+            cfg.confidence_threshold, source = threshold, "command line"
+        if margin is not None:
+            cfg.margin, source = margin, "command line"
+        return source
 
     @property
     def sign_classes(self) -> list[str]:

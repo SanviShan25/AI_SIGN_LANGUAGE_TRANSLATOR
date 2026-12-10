@@ -10,8 +10,8 @@ confusion_matrix.png, training_curves.png, worst_confusions.txt
 metrics.json has, for SIGN clips: top-1/top-5/macro F1 (plain argmax, comparable with older
 runs), "decision" (accepted correct / accepted wrong / rejected at --threshold and --margin)
 and "live_sim" (each clip fed through the real streaming recogniser: correct / wrong /
-missed), overall and "by_source" (WLASL, ASL Citizen, ...). For held-out BACKGROUND clips
-("_none"): false-positive rate = share of clips that would produce a word, per clip kind,
+missed; "wrong_word" = any word other than the true one), overall and "by_source" (WLASL,
+ASL Citizen, ...). For held-out BACKGROUND clips ("_none"): false-positive rate = share of clips that would produce a word, per clip kind,
 for the classifier alone and through the live pipeline. Background clips are evaluated
 even for models without a "_none" class.
 """
@@ -27,7 +27,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 
-from core.config import BACKGROUND_LABEL, CFG, CHECKPOINT_PATH, DATASETS_DIR, RAW_DIM, REPORTS_DIR
+from core.config import (BACKGROUND_LABEL, CFG, CHECKPOINT_PATH, DATASETS_DIR, RAW_DIM, REPORTS_DIR,
+                         data_path)
 from core.model import Predictor
 from core.recognizer import StreamingRecognizer, decide
 
@@ -46,7 +47,10 @@ def scores(y_true, y_pred, top5) -> dict:
     return {"test_samples": len(y_true),
             "top1_accuracy": accuracy_score(y_true, y_pred),
             "top5_accuracy": float(np.mean(top5)),
-            "macro_f1": f1_score(y_true, y_pred, average="macro")}
+            # over the sign classes in the test set: a sign predicted as "_none" (or as a class
+            # with no test clips) costs recall, but must not add an extra F1 = 0 class to the mean
+            "macro_f1": f1_score(y_true, y_pred, labels=sorted(set(y_true)), average="macro",
+                                 zero_division=0)}
 
 
 def live_words(raw: np.ndarray, predictor, cfg, pad: int = 10) -> list[str]:
@@ -68,6 +72,11 @@ def live_outcome(words: list[str], label: str) -> str:
     return "missed" if not words else "wrong"
 
 
+def has_wrong_word(words: list[str], label: str) -> bool:
+    """Any output word other than the true one (a repeat of the true word does not count)."""
+    return any(w != label for w in words)
+
+
 def background_kind(path: str) -> str:
     stem = Path(path).stem
     return stem.split("_")[1] if stem.startswith("gen_") else "recorded"
@@ -80,28 +89,27 @@ def main():
                     help="folder with split.json/history.json from training; outputs go here too")
     ap.add_argument("--split", type=Path,
                     help="split.json whose test set to use (default: <reports>/split.json)")
-    ap.add_argument("--threshold", type=float, help=f"default {CFG.inference.confidence_threshold}")
-    ap.add_argument("--margin", type=float, help=f"default {CFG.inference.margin}")
+    ap.add_argument("--threshold", type=float,
+                    help=f"default: the checkpoint's tuned value, else {CFG.inference.confidence_threshold}")
+    ap.add_argument("--margin", type=float,
+                    help=f"default: the checkpoint's tuned value, else {CFG.inference.margin}")
     ap.add_argument("--no-live-sim", action="store_true", help="skip the live-pipeline simulation")
     args = ap.parse_args()
     reports = args.reports
     cfg = CFG.inference
-    if args.threshold is not None:
-        cfg.confidence_threshold = args.threshold
-    if args.margin is not None:
-        cfg.margin = args.margin
-
     split = json.loads((args.split or reports / "split.json").read_text())
     pred = Predictor(args.model)
+    threshold_source = pred.apply_thresholds(cfg, args.threshold, args.margin)
     classes = pred.classes
     c2i = {c: i for i, c in enumerate(classes)}
     live = not args.no_live_sim
 
     # ---------------------------------------------------------- sign clips
-    y_true, y_pred, top5, sources, decisions, outcomes = [], [], [], [], [], []
+    y_true, y_pred, top5, sources, decisions, outcomes, wrong = [], [], [], [], [], [], []
     unknown = Counter()
-    background = [(f, lbl) for f, lbl in split["test"] if lbl == BACKGROUND_LABEL]
-    for f, label in split["test"]:
+    test = [(str(data_path(f)), lbl) for f, lbl in split["test"]]  # survives a moved project
+    background = [(f, lbl) for f, lbl in test if lbl == BACKGROUND_LABEL]
+    for f, label in test:
         if label == BACKGROUND_LABEL:
             continue
         if label not in c2i:  # test set from another model with classes this one never saw
@@ -120,7 +128,9 @@ def main():
         decisions.append("rejected" if not ok else
                          "accepted_correct" if order[0] == c2i[label] else "accepted_wrong")
         if live:
-            outcomes.append(live_outcome(live_words(raw, pred, cfg), label))
+            words = live_words(raw, pred, cfg)
+            outcomes.append(live_outcome(words, label))
+            wrong.append(has_wrong_word(words, label))
 
     def rates(values, keys):
         n = max(len(values), 1)
@@ -135,9 +145,10 @@ def main():
                "best_val_acc": pred.metrics.get("val_acc"),
                "model": str(args.model),
                "threshold": cfg.confidence_threshold, "margin": cfg.margin,
+               "threshold_source": threshold_source,
                "decision": rates(decisions, dec_keys)}
     if live:
-        metrics["live_sim"] = rates(outcomes, live_keys)
+        metrics["live_sim"] = {**rates(outcomes, live_keys), "wrong_word": float(np.mean(wrong)) if wrong else 0.0}
     if unknown:
         metrics["skipped_unknown_class"] = dict(unknown)
     by_source = {}
@@ -146,7 +157,8 @@ def main():
         by_source[s] = scores([y_true[i] for i in idx], [y_pred[i] for i in idx], [top5[i] for i in idx])
         by_source[s]["decision"] = rates([decisions[i] for i in idx], dec_keys)
         if live:
-            by_source[s]["live_sim"] = rates([outcomes[i] for i in idx], live_keys)
+            by_source[s]["live_sim"] = {**rates([outcomes[i] for i in idx], live_keys),
+                                        "wrong_word": float(np.mean([wrong[i] for i in idx]))}
     metrics["by_source"] = by_source
 
     # ---------------------------------------------------- background clips
@@ -172,8 +184,9 @@ def main():
 
     reports.mkdir(parents=True, exist_ok=True)
     (reports / "metrics.json").write_text(json.dumps(metrics, indent=2))
-    report = classification_report(y_true, y_pred, labels=range(len(classes)),
-                                   target_names=classes, zero_division=0)
+    sign_idx = [i for i, c in enumerate(classes) if c != BACKGROUND_LABEL]
+    report = classification_report(y_true, y_pred, labels=sign_idx,
+                                   target_names=[classes[i] for i in sign_idx], zero_division=0)
     (reports / "classification_report.txt").write_text(report)
 
     pairs = Counter((classes[t], classes[p]) for t, p in zip(y_true, y_pred) if t != p)
@@ -212,7 +225,7 @@ def main():
         plt.close(fig)
 
     print(json.dumps(metrics, indent=2))
-    print(f"\nthreshold {cfg.confidence_threshold}, margin {cfg.margin}")
+    print(f"\nthreshold {cfg.confidence_threshold}, margin {cfg.margin} ({threshold_source})")
     print(f"{'sign test set':<14}{'clips':>6}{'top-1':>8}{'top-5':>8}{'macro F1':>10}{'accepted ok':>13}"
           f"{'acc. wrong':>12}" + (f"{'live correct':>14}" if live else ""))
     for name, m in [*by_source.items(), ("overall", metrics)]:

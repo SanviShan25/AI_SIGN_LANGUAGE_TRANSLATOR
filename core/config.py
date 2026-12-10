@@ -30,6 +30,31 @@ def model_path() -> Path:
 
 REPORTS_DIR = ROOT / "reports"
 
+
+def data_path(p) -> Path:
+    """A data file named in a saved split file (reports/**/split.json), found even if the split
+    was written with an absolute path and the project folder has moved since: relative paths
+    are tried from the cwd and the project root, absolute ones are re-rooted at their
+    ``datasets/`` part. Returns the path unchanged if nothing exists."""
+    p = Path(p)
+    if p.exists():
+        return p
+    if not p.is_absolute() and (ROOT / p).exists():
+        return ROOT / p
+    parts = p.parts
+    if "datasets" in parts:
+        i = len(parts) - 1 - parts[::-1].index("datasets")
+        q = ROOT.joinpath(*parts[i:])
+        if q.exists():
+            return q
+    return p
+
+
+def portable_path(p) -> str:
+    """Path to store in a split file: relative to the project root when inside it."""
+    a = Path(os.path.abspath(p))
+    return str(a.relative_to(ROOT)) if a.is_relative_to(ROOT) else str(a)
+
 # ---------------------------------------------------------------------------
 # Raw landmark layout stored on disk (per frame)
 #   left hand  : 21 x 3

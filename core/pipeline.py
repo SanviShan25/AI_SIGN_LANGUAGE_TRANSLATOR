@@ -13,7 +13,8 @@ def translate_landmarks(raw: np.ndarray, predictor, mode: str = "auto",
                         cfg: InferenceConfig | None = None) -> dict:
     """mode: 'word' = whole clip is one sign, 'sentence' = segment into signs,
     'auto' = sentence segmentation, falling back to one word if nothing was found.
-    The background class "_none" is never returned as a word."""
+    The background class "_none" is never returned as a word. "words" are class names (sent to
+    the grammar step), "labels" the matching display labels."""
     cfg = cfg or CFG.inference
     result = {"words": [], "segments": [], "sentence": "", "llm_backend": "none"}
 
@@ -43,6 +44,8 @@ def translate_landmarks(raw: np.ndarray, predictor, mode: str = "auto",
                                    "top_k": [(l, round(p, 4)) for l, p in top]}]
             result["words"] = [top[0][0]] if accepted else []
 
+    display = getattr(predictor, "display", None) or (lambda w: w.upper())
+    result["labels"] = [display(w) for w in result["words"]]  # e.g. "PAIN / HURT" for "pain"
     if result["words"]:
         result["sentence"], result["llm_backend"] = gloss_to_sentence(result["words"])
     return result

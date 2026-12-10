@@ -5,6 +5,8 @@
     # combined model from several folders (same class name in two folders = one class):
     python -m training.train_transformer --data datasets/landmarks datasets/own_landmarks \
         --out models/combined.pt --reports reports/combined
+    # merge near-identical signs into one class, with the label the apps show for it:
+    python -m training.train_transformer ... --merge pain=pain+hurt --display "pain=PAIN / HURT"
 
 Writes
   models/sign_transformer.pt   best checkpoint (weights + classes + config)   [--out]
@@ -15,6 +17,7 @@ Writes
 from __future__ import annotations
 
 import argparse
+from dataclasses import asdict
 import json
 import math
 import time
@@ -27,7 +30,7 @@ import torch.nn as nn
 from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, Dataset
 
-from core.config import CFG, CHECKPOINT_PATH, LANDMARK_DIR, REPORTS_DIR
+from core.config import CFG, CHECKPOINT_PATH, LANDMARK_DIR, REPORTS_DIR, portable_path
 from core.model import SignTransformer, best_device, save_checkpoint
 from core.preprocessing import augment_raw, raw_to_features, trim
 
@@ -53,6 +56,36 @@ def scan_dataset(roots: Path | list[Path], min_samples: int):
         labels += [name] * len(usable)
     classes = sorted(set(labels))
     return files, labels, classes
+
+
+def parse_pairs(items: list[str] | None, what: str) -> dict[str, str]:
+    """["a=b", ...] -> {"a": "b"}"""
+    out = {}
+    for it in items or []:
+        k, sep, v = it.partition("=")
+        if not sep or not k.strip() or not v.strip():
+            raise SystemExit(f"{what}: expected NAME=VALUE, got {it!r}")
+        out[k.strip()] = v.strip()
+    return out
+
+
+def merge_classes(labels: list[str], merges: dict[str, str]) -> tuple[list[str], dict[str, list[str]]]:
+    """Relabel clips: merges {"pain": "pain+hurt"} turns every "hurt" (and "pain") clip into
+    "pain". Returns the new labels and {new class: [old classes]} for the checkpoint.
+    The files stay where they are, so fixed splits (splits.json) are unaffected."""
+    old_to_new, groups = {}, {}
+    for new, olds in merges.items():
+        parts = [o.strip() for o in olds.split("+") if o.strip()]
+        if len(parts) < 2:
+            raise SystemExit(f"--merge {new}={olds}: name at least two classes joined with +")
+        for o in parts:
+            if o in old_to_new:
+                raise SystemExit(f"--merge: class {o!r} is merged twice")
+            if o not in labels:
+                raise SystemExit(f"--merge: class {o!r} not found in the data")
+            old_to_new[o] = new
+        groups[new] = sorted(parts)
+    return [old_to_new.get(y, y) for y in labels], groups
 
 
 def load_fixed_splits(files) -> dict[str, str]:
@@ -143,6 +176,30 @@ def run_epoch(model, loader, device, criterion, optimizer=None, scheduler=None):
     return loss_sum / total, correct / total
 
 
+def init_from(model: nn.Module, path: Path, classes: list[str]) -> None:
+    """Copy weights from another checkpoint: every tensor with the same name and shape, and for
+    the output layer the rows of classes that exist in both (new classes keep their fresh init)."""
+    ckpt = torch.load(path, map_location="cpu", weights_only=False)
+    if ckpt["config"]["model"] != asdict(CFG.model):
+        raise SystemExit(f"--init {path}: different model size {ckpt['config']['model']}")
+    if ckpt["config"]["features"].get("drop_offscreen_arms") != CFG.features.drop_offscreen_arms:
+        print(f"warning: --init {path} was trained with drop_offscreen_arms="
+              f"{ckpt['config']['features'].get('drop_offscreen_arms')}")
+    src, dst = ckpt["state_dict"], model.state_dict()
+    head = [k for k in dst if k.startswith("head.")]
+    copied = 0
+    for k, v in src.items():
+        if k in dst and k not in head and dst[k].shape == v.shape:
+            dst[k] = v.clone()
+            copied += 1
+    shared = [c for c in classes if c in ckpt["classes"]]
+    for k in head:  # Linear weight (C, d) / bias (C,): copy the rows of shared classes
+        for c in shared:
+            dst[k][classes.index(c)] = src[k][ckpt["classes"].index(c)]
+    model.load_state_dict(dst)
+    print(f"init from {path}: {copied} tensors, output rows for {len(shared)} shared classes {shared}")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", type=Path, nargs="+", default=[LANDMARK_DIR],
@@ -157,6 +214,13 @@ def main():
     ap.add_argument("--robust-framing", action="store_true",
                     help="for webcam use: train with tight-framing augmentation and ignore "
                          "off-screen arm points (saved in the checkpoint)")
+    ap.add_argument("--init", type=Path, metavar="CKPT",
+                    help="start from this checkpoint's weights (transfer learning, e.g. models/combined.pt): "
+                         "encoder + the classifier rows of classes both models share; same model size needed")
+    ap.add_argument("--merge", nargs="+", metavar="NEW=A+B",
+                    help="train classes A and B as one class NEW, e.g. pain=pain+hurt")
+    ap.add_argument("--display", nargs="+", metavar="CLASS=LABEL",
+                    help='label the apps show for a class, e.g. "pain=PAIN / HURT" (default: CLASS upper-cased)')
     args = ap.parse_args()
 
     tc = CFG.train
@@ -169,6 +233,14 @@ def main():
 
     print("Scanning", ", ".join(map(str, args.data)), "...")
     files, labels, classes = scan_dataset(args.data, args.min_samples)
+    merged = {}
+    if args.merge:
+        labels, merged = merge_classes(labels, parse_pairs(args.merge, "--merge"))
+        classes = sorted(set(labels))
+        print("merged:", ", ".join(f"{k} = {' + '.join(v)}" for k, v in merged.items()))
+    display = parse_pairs(args.display, "--display")
+    if set(display) - set(classes):
+        raise SystemExit(f"--display: unknown classes {sorted(set(display) - set(classes))}")
     if len(classes) < 2:
         raise SystemExit("Need at least 2 classes with enough clips. Extract/record more data first.")
     print(f"{len(files)} clips, {len(classes)} classes")
@@ -180,7 +252,8 @@ def main():
     split = make_split(files, labels, tc.seed, fixed)
     reports = args.reports
     reports.mkdir(parents=True, exist_ok=True)
-    (reports / "split.json").write_text(json.dumps({"classes": classes, **split}, indent=1))
+    portable = {k: [(portable_path(f), lbl) for f, lbl in v] for k, v in split.items()}
+    (reports / "split.json").write_text(json.dumps({"classes": classes, **portable}, indent=1))
     c2i = {c: i for i, c in enumerate(classes)}
 
     train_ds = LandmarkDataset(split["train"], c2i, augment=True, seed=tc.seed)
@@ -196,6 +269,8 @@ def main():
 
     device = best_device()
     model = SignTransformer(len(classes), CFG.features.seq_len, CFG.model).to(device)
+    if args.init:
+        init_from(model, args.init, classes)
     print(f"device={device}  params={sum(p.numel() for p in model.parameters()) / 1e6:.2f}M")
 
     criterion = nn.CrossEntropyLoss(label_smoothing=tc.label_smoothing)
@@ -214,7 +289,8 @@ def main():
         flag = ""
         if va_acc > best:
             best, bad, flag = va_acc, 0, " *saved*"
-            save_checkpoint(args.out, model, classes, CFG, {"val_acc": va_acc, "epoch": ep})
+            save_checkpoint(args.out, model, classes, CFG, {"val_acc": va_acc, "epoch": ep},
+                            display=display, merged=merged)
         else:
             bad += 1
         print(f"ep {ep:3d} | train {tr_loss:.3f}/{tr_acc:.3f} | val {va_loss:.3f}/{va_acc:.3f} | {time.time() - t0:.1f}s{flag}")
