@@ -2,6 +2,7 @@
 
     streamlit run dashboard/app.py
     SIGN_MODEL_PATH=models/combined.pt streamlit run dashboard/app.py   # other checkpoint
+    SIGN_OFFLINE=1 streamlit run dashboard/app.py   # offline mode: no cloud LLM, no gTTS, no STUN
 
 Tabs: Live webcam (needs streamlit-webrtc) | Upload video | Gloss -> sentence | Model report
 """
@@ -18,8 +19,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import streamlit as st
 
 from core.config import CFG, REPORTS_DIR, model_path
+from core.offline import is_offline
 from llm_layer.grammar_correction import _pick_provider, gloss_to_sentence
-from speech.text_to_speech import synthesize_mp3
+from speech.text_to_speech import speak, synthesize_mp3
+
+OFFLINE = is_offline()
 
 st.set_page_config(page_title="AI Sign Language Translator", page_icon="🤟", layout="wide")
 
@@ -39,13 +43,24 @@ def show_sentence(sentence, backend, speak=True):
     st.markdown(f"### 🗣️ {sentence}")
     st.caption(f"grammar backend: {backend}")
     if speak and sentence:
+        if OFFLINE:  # no gTTS: speak with pyttsx3 on the machine running the dashboard
+            speak(sentence)
+            st.caption("offline mode: spoken on this computer (pyttsx3), no browser audio")
+            return
         audio = synthesize_mp3(sentence)
         if audio:
             st.audio(audio, format="audio/mp3")
 
 
+def label(word: str) -> str:
+    return predictor.display(word) if predictor is not None else word.upper()
+
+
 # ------------------------------------------------------------------ sidebar
 st.sidebar.title("🤟 Sign Translator")
+if OFFLINE:
+    st.sidebar.success("🔒 **Offline mode**: no cloud LLM, no online speech, no STUN server; "
+                       "only landmarks are processed, on this machine.")
 predictor = None
 try:
     predictor = load_predictor()
@@ -54,17 +69,20 @@ try:
     if predictor.metrics.get("val_acc") is not None:
         st.sidebar.metric("Validation accuracy", f"{predictor.metrics['val_acc']:.1%}")
     with st.sidebar.expander("Known signs"):
-        st.write(", ".join(predictor.sign_classes))
+        st.write(", ".join(predictor.display(c) for c in predictor.sign_classes))
+    predictor.apply_thresholds(CFG.inference)  # tuned decision rule stored in the checkpoint
 except Exception as e:
     st.sidebar.error(f"No model: {e}")
 
-st.sidebar.caption(f"LLM provider: **{_pick_provider()}** (set SIGN_LLM_PROVIDER / API key)")
+st.sidebar.caption(f"LLM provider: **{_pick_provider()}** "
+                   + ("(offline mode: rule-based or local ollama only)" if OFFLINE
+                      else "(set SIGN_LLM_PROVIDER / API key; SIGN_OFFLINE=1 keeps it local)"))
 CFG.inference.confidence_threshold = st.sidebar.slider(
     "Confidence threshold", 0.1, 0.99, CFG.inference.confidence_threshold, 0.05,
-    help="Minimum top-1 probability to accept a word.")
+    help="Minimum top-1 probability to accept a word (default: the value tuned for this model).")
 CFG.inference.margin = st.sidebar.slider(
     "Margin (top-1 minus top-2)", 0.0, 0.9, CFG.inference.margin, 0.05,
-    help="Reject a word when the second guess is this close.")
+    help="Reject a word when the second guess is this close (default: the value tuned for this model).")
 speak_out = st.sidebar.toggle("Speak result", value=True)
 
 live_tab, upload_tab, gloss_tab, report_tab = st.tabs(
@@ -117,7 +135,8 @@ with live_tab:
             ctx = webrtc_streamer(key="sign", mode=WebRtcMode.SENDRECV,
                                   video_processor_factory=Processor,
                                   media_stream_constraints={"video": True, "audio": False},
-                                  rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]})
+                                  rtc_configuration={"iceServers": [] if OFFLINE else
+                                                     [{"urls": ["stun:stun.l.google.com:19302"]}]})
         with c2:
             st.markdown("**How to use:** sign a word, then hold still (~0.4 s) or drop your hands, "
                         "sign the next. Keep hands down or resting ~1.5 s to finish the sentence.")
@@ -130,8 +149,8 @@ with live_tab:
                     words, top, signing = list(vp.rec.words), vp.rec.last_top_k, vp.rec.in_sign
                     done, vp.finished = vp.finished, []
                 status.markdown(f"**State:** {'✋ signing' if signing else 'waiting'}"
-                                + (f" — last guess **{top[0][0]}** {top[0][1]:.0%}" if top else ""))
-                gloss_box.markdown("**Gloss:** " + " ".join(w.upper() for w in words))
+                                + (f" — last guess **{label(top[0][0])}** {top[0][1]:.0%}" if top else ""))
+                gloss_box.markdown("**Gloss:** " + " · ".join(label(w) for w in words))
                 for ws in done:
                     s, b = gloss_to_sentence(ws)
                     st.session_state.live_history.append(s)
@@ -159,7 +178,7 @@ with upload_tab:
         if not res["words"]:
             st.warning("No confident sign found. Check lighting / that hands are visible.")
         else:
-            st.markdown("**Gloss:** " + " ".join(w.upper() for w in res["words"]))
+            st.markdown("**Gloss:** " + " · ".join(res["labels"]))
             show_sentence(res["sentence"], res["llm_backend"], speak_out)
         with st.expander("Details"):
             st.json(res)

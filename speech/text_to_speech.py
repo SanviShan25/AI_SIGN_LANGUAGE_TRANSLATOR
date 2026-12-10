@@ -2,6 +2,8 @@
 
 * ``speak(text)``        plays on this machine (offline pyttsx3, gTTS fallback), non-blocking
 * ``synthesize_mp3(text)`` returns mp3 bytes (gTTS) for the web dashboard / API
+With SIGN_OFFLINE=1 (core.offline) gTTS is never used: pyttsx3 only, and synthesize_mp3
+returns None.
 
     python -m speech.text_to_speech "Hello, how are you?"
 """
@@ -12,6 +14,8 @@ import io
 import queue
 import sys
 import threading
+
+from core.offline import is_offline
 
 _q: "queue.Queue[str]" = queue.Queue()
 _worker: threading.Thread | None = None
@@ -26,6 +30,10 @@ def _speak_blocking(text: str):
         engine.runAndWait()
         return
     except Exception as e:
+        if is_offline():
+            print(f"[tts] pyttsx3 unavailable ({e}); offline mode, so no gTTS. Text was: {text}",
+                  file=sys.stderr)
+            return
         print(f"[tts] pyttsx3 unavailable ({e}), trying gTTS", file=sys.stderr)
     try:
         import os
@@ -57,6 +65,8 @@ def speak(text: str):
 
 
 def synthesize_mp3(text: str, lang: str = "en") -> bytes | None:
+    if is_offline():  # gTTS sends the text to Google
+        return None
     try:
         from gtts import gTTS
         buf = io.BytesIO()

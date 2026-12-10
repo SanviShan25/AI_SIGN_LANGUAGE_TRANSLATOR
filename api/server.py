@@ -2,16 +2,20 @@
 
     uvicorn api.server:app --host 0.0.0.0 --port 8000
     SIGN_MODEL_PATH=models/combined.pt uvicorn api.server:app --port 8000   # other checkpoint
+    SIGN_OFFLINE=1 uvicorn api.server:app --port 8000   # offline mode (see core.offline)
     open http://localhost:8000/docs
 
 Endpoints
   GET  /health
   GET  /classes
-  POST /translate/video      multipart file -> words + sentence
+  POST /translate/video      multipart file -> words + sentence (refused in offline mode)
   POST /translate/landmarks  {"frames": [[147 floats], ...]} -> words + sentence
                              (lets a client run MediaPipe itself, e.g. in the browser)
   POST /translate/gloss      {"words": ["ME", "HAPPY"]} -> sentence
-  POST /speech               {"text": "..."} -> audio/mpeg
+  POST /speech               {"text": "..."} -> audio/mpeg (gTTS; unavailable in offline mode)
+
+Words are class names (e.g. "pain"); "labels" has what to show for them (e.g. "PAIN / HURT").
+The decision rule (threshold / margin) is the one stored in the checkpoint, if it has one.
 """
 
 import tempfile
@@ -24,7 +28,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from core.config import RAW_DIM, model_path
+from core.config import CFG, RAW_DIM, model_path
+from core.offline import is_offline
 from core.pipeline import translate_landmarks, translate_video
 from llm_layer.grammar_correction import gloss_to_sentence
 from speech.text_to_speech import synthesize_mp3
@@ -46,6 +51,7 @@ def predictor():
             _predictor = Predictor(model_path())
         except FileNotFoundError as e:
             raise HTTPException(503, str(e))
+        _predictor.apply_thresholds(CFG.inference)
     return _predictor
 
 
@@ -73,16 +79,22 @@ class SpeechRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "model_ready": model_path().exists(), "model_path": str(model_path())}
+    return {"status": "ok", "model_ready": model_path().exists(), "model_path": str(model_path()),
+            "offline": is_offline()}
 
 
 @app.get("/classes")
 def classes():
-    return {"classes": predictor().sign_classes}
+    p = predictor()
+    return {"classes": p.sign_classes, "labels": {c: p.display(c) for c in p.sign_classes},
+            "threshold": CFG.inference.confidence_threshold, "margin": CFG.inference.margin}
 
 
 @app.post("/translate/video")
 async def translate_video_ep(file: UploadFile = File(...), mode: str = "auto"):
+    if is_offline():
+        raise HTTPException(403, "offline mode: video uploads are disabled; run MediaPipe on the "
+                                 "client and send landmarks to POST /translate/landmarks")
     data = await file.read()
     if len(data) > MAX_UPLOAD_MB * 1024 * 1024:
         raise HTTPException(413, f"max {MAX_UPLOAD_MB} MB")
@@ -114,5 +126,6 @@ def translate_gloss_ep(req: GlossRequest):
 def speech_ep(req: SpeechRequest):
     audio = synthesize_mp3(req.text, req.lang)
     if audio is None:
-        raise HTTPException(503, "TTS unavailable (needs gTTS + internet)")
+        raise HTTPException(503, "TTS unavailable in offline mode (gTTS is online)" if is_offline()
+                            else "TTS unavailable (needs gTTS + internet)")
     return Response(audio, media_type="audio/mpeg")

@@ -10,7 +10,8 @@ Provider is chosen with environment variables (no extra pip packages needed):
     SIGN_LLM_MODEL    = optional model override
 
 ``auto`` uses the first provider whose key is set, otherwise a rule-based fallback,
-so the project always runs offline too.
+so the project always runs offline too. With SIGN_OFFLINE=1 (see core.offline) only
+"none" (rule-based) or a local "ollama" is ever used, whatever keys are set.
 
     python -m llm_layer.grammar_correction ME GO STORE TOMORROW
 """
@@ -22,6 +23,8 @@ import os
 import sys
 import urllib.request
 from functools import lru_cache
+
+from core.offline import is_local_url, is_offline
 
 SYSTEM_PROMPT = (
     "You convert American Sign Language gloss sequences into one short, natural English "
@@ -35,8 +38,7 @@ PROVIDERS = {
                "url": "https://api.openai.com/v1/chat/completions"},
     "groq": {"key": "GROQ_API_KEY", "model": "llama-3.1-8b-instant",
              "url": "https://api.groq.com/openai/v1/chat/completions"},
-    "ollama": {"key": None, "model": "llama3.1",
-               "url": os.getenv("OLLAMA_URL", "http://localhost:11434/v1/chat/completions")},
+    "ollama": {"key": None, "model": "llama3.1", "url": None},  # url: $OLLAMA_URL, read per call
 }
 
 
@@ -47,8 +49,14 @@ def _post(url: str, headers: dict, body: dict, timeout: float = 15) -> dict:
         return json.loads(r.read())
 
 
+def _ollama_url() -> str:
+    return os.getenv("OLLAMA_URL", "http://localhost:11434/v1/chat/completions")
+
+
 def _pick_provider() -> str:
     p = os.getenv("SIGN_LLM_PROVIDER", "auto").lower()
+    if is_offline():  # never a cloud LLM; ollama only if it runs on this machine
+        return "ollama" if p == "ollama" and is_local_url(_ollama_url()) else "none"
     if p != "auto":
         return p
     for name, spec in PROVIDERS.items():
@@ -68,7 +76,7 @@ def _call_llm(provider: str, gloss: str) -> str:
                       "messages": [{"role": "user", "content": user}]})
         return data["content"][0]["text"].strip()
     headers = {"Authorization": f"Bearer {os.environ[spec['key']]}"} if spec["key"] else {}
-    data = _post(spec["url"], headers, {
+    data = _post(spec["url"] or _ollama_url(), headers, {
         "model": model, "temperature": 0.2, "max_tokens": 100,
         "messages": [{"role": "system", "content": SYSTEM_PROMPT},
                      {"role": "user", "content": user}]})
