@@ -1,0 +1,69 @@
+{
+  "test_samples": 225,
+  "top1_accuracy": 0.88,
+  "top5_accuracy": 1.0,
+  "macro_f1": 0.8823787162917598,
+  "num_classes": 16,
+  "has_background_class": true,
+  "best_val_acc": 0.7070707070707071,
+  "model": "models/patient_16.pt",
+  "threshold": 0.8,
+  "margin": 0.3,
+  "decision": {
+    "accepted_correct": 0.5955555555555555,
+    "accepted_wrong": 0.022222222222222223,
+    "rejected": 0.38222222222222224
+  },
+  "live_sim": {
+    "correct": 0.5511111111111111,
+    "correct_with_extra": 0.022222222222222223,
+    "wrong": 0.017777777777777778,
+    "missed": 0.4088888888888889
+  },
+  "by_source": {
+    "patient_landmarks": {
+      "test_samples": 225,
+      "top1_accuracy": 0.88,
+      "top5_accuracy": 1.0,
+      "macro_f1": 0.8823787162917598,
+      "decision": {
+        "accepted_correct": 0.5955555555555555,
+        "accepted_wrong": 0.022222222222222223,
+        "rejected": 0.38222222222222224
+      },
+      "live_sim": {
+        "correct": 0.5511111111111111,
+        "correct_with_extra": 0.022222222222222223,
+        "wrong": 0.017777777777777778,
+        "missed": 0.4088888888888889
+      }
+    }
+  },
+  "background": {
+    "clips": 118,
+    "false_positive_rate": 0.2033898305084746,
+    "live_false_positive_rate": 0.0847457627118644,
+    "by_kind": {
+      "drift": {
+        "clips": 46,
+        "false_positive_rate": 0.2391304347826087,
+        "live_false_positive_rate": 0.1956521739130435
+      },
+      "edge": {
+        "clips": 7,
+        "false_positive_rate": 0.14285714285714285,
+        "live_false_positive_rate": 0.0
+      },
+      "move": {
+        "clips": 21,
+        "false_positive_rate": 0.09523809523809523,
+        "live_false_positive_rate": 0.047619047619047616
+      },
+      "static": {
+        "clips": 44,
+        "false_positive_rate": 0.22727272727272727,
+        "live_false_positive_rate": 0.0
+      }
+    }
+  }
+}

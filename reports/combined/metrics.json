@@ -2,7 +2,7 @@
   "test_samples": 948,
   "top1_accuracy": 0.9240506329113924,
   "top5_accuracy": 0.9767932489451476,
-  "macro_f1": 0.877255178085847,
+  "macro_f1": 0.8948002816475639,
   "num_classes": 50,
   "has_background_class": true,
   "best_val_acc": 0.8491735537190083,
@@ -25,7 +25,7 @@
       "test_samples": 855,
       "top1_accuracy": 0.9473684210526315,
       "top5_accuracy": 0.991812865497076,
-      "macro_f1": 0.9132475134215574,
+      "macro_f1": 0.9512994931474555,
       "decision": {
         "accepted_correct": 0.8690058479532163,
         "accepted_wrong": 0.012865497076023392,
@@ -42,7 +42,7 @@
       "test_samples": 93,
       "top1_accuracy": 0.7096774193548387,
       "top5_accuracy": 0.8387096774193549,
-      "macro_f1": 0.6620915032679738,
+      "macro_f1": 0.6753333333333333,
       "decision": {
         "accepted_correct": 0.6129032258064516,
         "accepted_wrong": 0.06451612903225806,

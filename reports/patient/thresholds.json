@@ -1,0 +1,1931 @@
+{
+ "confidence_threshold": 0.7,
+ "margin": 0.6,
+ "chosen_on": "validation split",
+ "val_sign_clips": 68,
+ "val_background_clips": 31,
+ "constraints": {
+  "max_wrong_word": 0.02,
+  "max_background_fp": 0.1
+ },
+ "val": {
+  "live_correct": 0.8235294117647058,
+  "wrong_word": 0.0,
+  "missed": 0.1323529411764706,
+  "background_fp": 0.03225806451612903
+ },
+ "val_at_default": {
+  "threshold": 0.8,
+  "margin": 0.3,
+  "live_correct": 0.7647058823529411,
+  "wrong_word": 0.0,
+  "missed": 0.19117647058823528,
+  "background_fp": 0.0
+ },
+ "grid": [
+  {
+   "threshold": 0.3,
+   "margin": 0.0,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.029411764705882353,
+   "missed": 0.029411764705882353,
+   "background_fp": 0.25806451612903225
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.05,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.029411764705882353,
+   "missed": 0.029411764705882353,
+   "background_fp": 0.25806451612903225
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.1,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.014705882352941176,
+   "missed": 0.04411764705882353,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.15,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.2,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.25,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.35,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.3,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.0,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.014705882352941176,
+   "missed": 0.04411764705882353,
+   "background_fp": 0.25806451612903225
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.05,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.014705882352941176,
+   "missed": 0.04411764705882353,
+   "background_fp": 0.25806451612903225
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.1,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.058823529411764705,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.15,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.2,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.25,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.35,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.35,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.0,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.014705882352941176,
+   "missed": 0.04411764705882353,
+   "background_fp": 0.22580645161290322
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.05,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.014705882352941176,
+   "missed": 0.04411764705882353,
+   "background_fp": 0.22580645161290322
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.1,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.058823529411764705,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.15,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.2,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.25,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.35,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.4,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.0,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.014705882352941176,
+   "missed": 0.058823529411764705,
+   "background_fp": 0.22580645161290322
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.05,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.014705882352941176,
+   "missed": 0.058823529411764705,
+   "background_fp": 0.22580645161290322
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.1,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.15,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.2,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.25,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.1935483870967742
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.35,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.45,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.0,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.05,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.1,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.15,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.2,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.25,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.35,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.5,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.0,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.05,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.1,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.15,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.2,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.25,
+   "live_correct": 0.8382352941176471,
+   "wrong_word": 0.0,
+   "missed": 0.07352941176470588,
+   "background_fp": 0.16129032258064516
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.3,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.35,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.08823529411764706,
+   "background_fp": 0.12903225806451613
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.55,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.0,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.05,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.1,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.15,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.2,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.25,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.35,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.6,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.0,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.05,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.1,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.15,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.2,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.25,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.3,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.35,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.4,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.10294117647058823,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.65,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.0,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.05,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.1,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.15,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.2,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.25,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.35,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.4,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.55,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.11764705882352941,
+   "background_fp": 0.0967741935483871
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.6,
+   "live_correct": 0.8235294117647058,
+   "wrong_word": 0.0,
+   "missed": 0.1323529411764706,
+   "background_fp": 0.03225806451612903
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.7,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.0,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.05,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.1,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.15,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.2,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.25,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.3,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.35,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.4,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.45,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.5,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.55,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.6,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.65,
+   "live_correct": 0.8088235294117647,
+   "wrong_word": 0.0,
+   "missed": 0.14705882352941177,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.7,
+   "live_correct": 0.7941176470588235,
+   "wrong_word": 0.0,
+   "missed": 0.16176470588235295,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.75,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.0,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.05,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.1,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.15,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.2,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.25,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.3,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.35,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.4,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.45,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.5,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.55,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.6,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.65,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.7,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.19117647058823528,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.22058823529411764,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.8,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.0,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.05,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.1,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.15,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.2,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.25,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.3,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.35,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.4,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.45,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.5,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.55,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.6,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.65,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.7,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.75,
+   "live_correct": 0.7647058823529411,
+   "wrong_word": 0.0,
+   "missed": 0.23529411764705882,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.85,
+   "margin": 0.8,
+   "live_correct": 0.7352941176470589,
+   "wrong_word": 0.0,
+   "missed": 0.2647058823529412,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.0,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.05,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.1,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.15,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.2,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.25,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.3,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.35,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.4,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.45,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.5,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.55,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.6,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.65,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.7,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.75,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.9,
+   "margin": 0.8,
+   "live_correct": 0.6029411764705882,
+   "wrong_word": 0.0,
+   "missed": 0.39705882352941174,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.0,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.05,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.1,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.15,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.2,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.25,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.3,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.35,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.4,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.45,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.5,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.55,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.6,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.65,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.7,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.75,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  },
+  {
+   "threshold": 0.95,
+   "margin": 0.8,
+   "live_correct": 0.029411764705882353,
+   "wrong_word": 0.0,
+   "missed": 0.9705882352941176,
+   "background_fp": 0.0
+  }
+ ]
+}

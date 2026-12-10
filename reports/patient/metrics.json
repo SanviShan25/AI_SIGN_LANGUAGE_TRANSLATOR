@@ -1,0 +1,72 @@
+{
+  "test_samples": 225,
+  "top1_accuracy": 0.9422222222222222,
+  "top5_accuracy": 1.0,
+  "macro_f1": 0.9492969237164509,
+  "num_classes": 15,
+  "has_background_class": true,
+  "best_val_acc": 0.8686868686868687,
+  "model": "models/patient.pt",
+  "threshold": 0.7,
+  "margin": 0.6,
+  "threshold_source": "checkpoint",
+  "decision": {
+    "accepted_correct": 0.84,
+    "accepted_wrong": 0.008888888888888889,
+    "rejected": 0.1511111111111111
+  },
+  "live_sim": {
+    "correct": 0.7866666666666666,
+    "correct_with_extra": 0.035555555555555556,
+    "wrong": 0.008888888888888889,
+    "missed": 0.1688888888888889,
+    "wrong_word": 0.008888888888888889
+  },
+  "by_source": {
+    "patient_landmarks": {
+      "test_samples": 225,
+      "top1_accuracy": 0.9422222222222222,
+      "top5_accuracy": 1.0,
+      "macro_f1": 0.9492969237164509,
+      "decision": {
+        "accepted_correct": 0.84,
+        "accepted_wrong": 0.008888888888888889,
+        "rejected": 0.1511111111111111
+      },
+      "live_sim": {
+        "correct": 0.7866666666666666,
+        "correct_with_extra": 0.035555555555555556,
+        "wrong": 0.008888888888888889,
+        "missed": 0.1688888888888889,
+        "wrong_word": 0.008888888888888889
+      }
+    }
+  },
+  "background": {
+    "clips": 118,
+    "false_positive_rate": 0.1864406779661017,
+    "live_false_positive_rate": 0.07627118644067797,
+    "by_kind": {
+      "drift": {
+        "clips": 46,
+        "false_positive_rate": 0.15217391304347827,
+        "live_false_positive_rate": 0.13043478260869565
+      },
+      "edge": {
+        "clips": 7,
+        "false_positive_rate": 0.14285714285714285,
+        "live_false_positive_rate": 0.0
+      },
+      "move": {
+        "clips": 21,
+        "false_positive_rate": 0.19047619047619047,
+        "live_false_positive_rate": 0.14285714285714285
+      },
+      "static": {
+        "clips": 44,
+        "false_positive_rate": 0.22727272727272727,
+        "live_false_positive_rate": 0.0
+      }
+    }
+  }
+}

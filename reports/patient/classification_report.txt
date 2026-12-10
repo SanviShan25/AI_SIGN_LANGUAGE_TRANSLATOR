@@ -1,0 +1,21 @@
+              precision    recall  f1-score   support
+
+    bathroom       0.92      0.92      0.92        13
+     breathe       1.00      0.92      0.96        13
+      doctor       1.00      0.68      0.81        25
+    headache       1.00      1.00      1.00        12
+        help       0.93      1.00      0.96        13
+    hospital       1.00      1.00      1.00        27
+    medicine       0.71      0.92      0.80        13
+          no       0.92      1.00      0.96        11
+       nurse       0.85      0.92      0.88        12
+        pain       1.00      1.00      1.00        26
+      please       1.00      1.00      1.00        13
+        sick       1.00      1.00      1.00        13
+    thankyou       1.00      1.00      1.00        12
+       water       1.00      1.00      1.00        12
+         yes       1.00      0.90      0.95        10
+
+   micro avg       0.95      0.94      0.95       225
+   macro avg       0.95      0.95      0.95       225
+weighted avg       0.96      0.94      0.95       225

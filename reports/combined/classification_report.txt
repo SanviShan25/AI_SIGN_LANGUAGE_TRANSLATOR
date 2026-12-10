@@ -1,6 +1,5 @@
               precision    recall  f1-score   support
 
-       _none       0.00      0.00      0.00         0
     accident       1.00      1.00      1.00        13
        apple       0.83      0.83      0.83        12
          bar       0.92      0.79      0.85        14
@@ -52,6 +51,6 @@ thanksgiving       1.00      0.86      0.92        14
          who       0.93      0.88      0.90        16
          yes       1.00      0.92      0.96        12
 
-    accuracy                           0.92       948
-   macro avg       0.89      0.87      0.88       948
+   micro avg       0.94      0.92      0.93       948
+   macro avg       0.91      0.89      0.89       948
 weighted avg       0.94      0.92      0.93       948
