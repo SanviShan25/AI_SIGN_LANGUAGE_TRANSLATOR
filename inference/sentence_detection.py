@@ -13,6 +13,15 @@ Keep hands down ~1.5 s, or press ENTER, to finish the sentence.
 A --video is processed exactly like the camera stream (same recogniser, overlay, LLM and
 speech), at the video's own frame rate; the end of the video also finishes the sentence.
 Keys: ENTER = finish sentence, BACKSPACE = delete last word, C = clear, Q = quit.
+
+Confirm mode (default ON for the healthcare model, see core/confirm.py): after every sign the
+top-3 are shown as options 1 / 2 / 3, plus 0 (or N) = none of these; unsure signs above the
+lower bound are asked as "Did you mean ...?" instead of being dropped. Only confirmed words go
+into the sentence. Answers are logged to logs/confirmations.jsonl (labels and choices only,
+never video); --no-log turns that off.
+
+    python -m inference.sentence_detection --model models/patient.pt --offline            # confirm on
+    python -m inference.sentence_detection --model models/patient.pt --no-confirm
 """
 
 import argparse
@@ -28,6 +37,8 @@ from inference.debug import DEFAULT_DEBUG_DIR, SegmentSaver
 from inference.realtime_detection import put, put_offline_badge, setup
 from inference.video_io import (FrameSource, add_source_args, check_source_args, finish_output,
                                 output_for)
+from core.confirm import LOG_PATH, ConfirmSession, confirm_default
+from inference.confirm_ui import draw_prompt, key_to_choice
 from llm_layer.grammar_correction import gloss_to_sentence
 from speech.text_to_speech import speak
 
@@ -48,11 +59,29 @@ def main():
     ap.add_argument("--debug", nargs="?", const=DEFAULT_DEBUG_DIR, type=Path, metavar="DIR",
                     help="save every segment (.npy + .json with top-3) to DIR (default debug_segments/)")
     ap.add_argument("--no-speech", action="store_true")
+    ap.add_argument("--confirm", action=argparse.BooleanOptionalAction, default=None,
+                    help="confirm mode (default: on for the healthcare model when a window is shown)")
+    ap.add_argument("--lower-bound", type=float,
+                    help="min top-1 probability for a 'Did you mean ...?' prompt (default: the "
+                         "model's validation-tuned value, else 0.5)")
+    ap.add_argument("--no-log", action="store_true", help="do not log confirmations")
+    ap.add_argument("--auto-answer", type=int, choices=[0, 1, 2, 3],
+                    help="answer every prompt with this option at once (for demos and tests, not patients)")
     args = ap.parse_args()
     check_source_args(ap, args)
+    lower = args.lower_bound if args.lower_bound is not None else confirm_default(args.model)
+    confirm_on = args.confirm if args.confirm is not None else (lower is not None and not args.no_window)
+    if confirm_on and args.no_window and args.auto_answer is None:
+        ap.error("--confirm with --no-window needs --auto-answer (nobody can press a key)")
     predictor = setup(args)
     saver = SegmentSaver(args.debug) if args.debug else None
-    rec = StreamingRecognizer(predictor.predict, CFG.inference, on_segment=saver)
+    rec = StreamingRecognizer(lambda r: predictor.predict(r, top_k=4), CFG.inference, on_segment=saver)
+    session = None
+    if confirm_on:
+        session = ConfirmSession(lower if lower is not None else 0.5, CFG.inference, model=args.model.name,
+                                 log_path=None if args.no_log or args.auto_answer is not None else LOG_PATH)
+        print(f"confirm mode: 1/2/3 = option, 0/N = none of these (lower bound {session.lower_bound})"
+              + ("" if session.log_path is None else f"; log: {session.log_path}"))
     if saver:
         print("debug: saving segments to", saver.folder)
     src = FrameSource(args.camera, args.video, args.loop)
@@ -83,10 +112,27 @@ def main():
 
     def handle(events):
         for ev in events:
+            if session is not None:
+                if ev.kind in ("word", "rejected"):
+                    rec.words.clear()        # sentences are built from confirmed words only
+                    prompt = session.offer(ev.top_k)
+                    if prompt:
+                        print("ask:", prompt.question(predictor.display),
+                              [f"{predictor.display(l)} {p:.0%}" for l, p in prompt.options])
+                        if args.auto_answer is not None:
+                            answer(args.auto_answer)
+                continue
             if ev.kind == "word":
                 print("word:", ev.label, f"{ev.confidence:.0%}")
             if ev.kind == "sentence_end" and ev.words:
                 finish(ev.words)
+
+    def answer(choice):
+        word = session.answer(choice)
+        print("word:", word, "(confirmed)") if word else print("none of these")
+
+    def gloss_words():
+        return session.confirmed if session is not None else rec.words
 
     def draw(frame, dbg, hint, bad_frames):
         show = draw_skeleton(frame.shape, dbg) if args.skeleton else draw_landmarks(frame, dbg)
@@ -102,10 +148,30 @@ def main():
             txt = (f"last: {predictor.display(ev.label)} {ev.confidence:.0%} ({ev.kind}, {ev.reason})" if ev.label
                    else f"last: ignored ({ev.reason})")
             put(show, txt, 60, scale=0.6)
-        put(show, "Gloss: " + "  ".join(predictor.display(w) for w in rec.words), h - 80, (0, 255, 0), 0.8)
+        put(show, "Gloss: " + "  ".join(predictor.display(w) for w in gloss_words()), h - 80, (0, 255, 0), 0.8)
         text = "translating..." if state["busy"] else state["sentence"]
         put(show, text, h - 35, (255, 255, 0), 0.9)
+        if session is not None and session.current is not None:
+            draw_prompt(show, session.current, predictor.display, waiting=len(session.pending) - 1)
         return show
+
+    def keys(key):
+        """Returns False to quit."""
+        if key == ord("q"):
+            return False
+        choice = key_to_choice(key) if session is not None and session.current is not None else None
+        if choice is not None:
+            answer(choice)
+        elif key == 13 and gloss_words():    # ENTER
+            finish(session.take_sentence() if session is not None else rec.end_sentence().words)
+        elif key == 8 and gloss_words():     # BACKSPACE
+            gloss_words().pop()
+        elif key == ord("c"):
+            rec.reset()
+            if session is not None:
+                session.clear()
+            state["sentence"] = ""
+        return True
 
     bad_frames, last = 0, None
     with LandmarkExtractor() as ex:
@@ -121,21 +187,20 @@ def main():
             hint = framing_hint(vec)
             bad_frames = bad_frames + 1 if hint else 0
             handle(rec.push(vec))
+            if session is not None and session.confirmed and not session.pending and rec.sentence_pause():
+                finish(session.take_sentence())   # confirmed words + ~1.5 s quiet = sentence
 
             last = (frame, dbg, hint, bad_frames)
-            key = out.show(draw(*last))
-            if key == ord("q"):
+            if not keys(out.show(draw(*last))):
                 break
-            if key == 13 and rec.words:      # ENTER
-                finish(rec.end_sentence().words)
-            if key == 8 and rec.words:       # BACKSPACE
-                rec.words.pop()
-            if key == ord("c"):
-                rec.reset()
-                state["sentence"] = ""
 
         if src.is_file and last is not None and not args.loop:
             handle(rec.flush())      # end of the video finishes the last sign and the sentence
+            while session is not None and session.pending and out.window:  # wait for the answers
+                if not keys(out.show(draw(*last))):
+                    break
+            if session is not None and session.confirmed:
+                finish(session.take_sentence())
             out.hold(draw(*last), 2.0)
 
     for t in jobs:

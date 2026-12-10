@@ -19,7 +19,8 @@ def translate_landmarks(raw: np.ndarray, predictor, mode: str = "auto",
     result = {"words": [], "segments": [], "sentence": "", "llm_backend": "none"}
 
     if mode in ("sentence", "auto"):
-        rec = StreamingRecognizer(predictor.predict, cfg)
+        # top-4: with "_none" among them there are still 3 sign options for confirm mode
+        rec = StreamingRecognizer(lambda r: predictor.predict(r, top_k=4), cfg)
         events = []
         for vec in raw:
             events += rec.push(vec)

@@ -17,7 +17,7 @@ import cv2
 
 from core.config import CFG, CHECKPOINT_PATH
 from core.landmarks import LandmarkExtractor, draw_landmarks, draw_skeleton, framing_hint
-from core.model import Predictor
+from core.model import load_predictor
 from core.offline import LABEL as OFFLINE_LABEL, enable_offline, is_offline
 from core.recognizer import StreamingRecognizer
 from inference.debug import DEFAULT_DEBUG_DIR, SegmentSaver
@@ -42,7 +42,7 @@ def setup(args):
     """--offline, then the model and its decision rule (CLI flags > checkpoint > defaults)."""
     if args.offline:
         enable_offline()
-    predictor = Predictor(args.model)
+    predictor = load_predictor(args.model)  # .pt, or an ONNX export (scripts/export_onnx.py)
     source = predictor.apply_thresholds(CFG.inference, args.threshold, args.margin)
     print(f"{len(predictor.sign_classes)} signs loaded (threshold {CFG.inference.confidence_threshold}, "
           f"margin {CFG.inference.margin}, from {source})" + ("  [offline mode]" if is_offline() else ""))

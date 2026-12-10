@@ -213,6 +213,10 @@ class StreamingRecognizer:
             self.on_segment(seg, ev)
         return [ev]
 
+    def sentence_pause(self) -> bool:
+        """True once the hands have been quiet long enough to end a sentence (~1.5 s)."""
+        return not self.in_sign and self.idle >= self._n(self.cfg.idle_frames_to_end_sentence)
+
     def end_sentence(self) -> Event:
         ev = Event("sentence_end", words=list(self.words))
         self.words = []

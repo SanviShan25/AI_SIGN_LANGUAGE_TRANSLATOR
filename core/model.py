@@ -9,7 +9,8 @@ import torch
 import torch.nn as nn
 
 from core.config import BACKGROUND_LABEL, CHECKPOINT_PATH, Config, FeatureConfig, ModelConfig
-from core.preprocessing import FEATURE_DIM, raw_to_features
+from core.predictor_base import PredictorBase
+from core.preprocessing import FEATURE_DIM
 
 
 class SignTransformer(nn.Module):
@@ -53,7 +54,7 @@ def save_checkpoint(path: Path, model: nn.Module, classes: list[str], cfg: Confi
                 "display": display or {}, "merged": merged or {}}, path)
 
 
-class Predictor:
+class Predictor(PredictorBase):
     """Loads a checkpoint and predicts from RAW landmarks (T, 147)."""
 
     def __init__(self, path: Path = CHECKPOINT_PATH, device: torch.device | None = None):
@@ -75,48 +76,16 @@ class Predictor:
         self.model.load_state_dict(ckpt["state_dict"])
         self.model.to(self.device).eval()
 
-    def display(self, label: str | None) -> str:
-        """Label to show for a class, e.g. "PAIN / HURT" for a merged class."""
-        if not label:
-            return ""
-        if label == BACKGROUND_LABEL:
-            return "(background)"
-        return self.display_names.get(label, label.upper())
-
-    def apply_thresholds(self, cfg, threshold: float | None = None, margin: float | None = None):
-        """Set cfg.confidence_threshold / cfg.margin: explicit values (CLI flags) win, then the
-        values stored in this checkpoint, else the InferenceConfig defaults (so switching from a
-        tuned model to an untuned one never keeps the old values). Returns where they came from."""
-        from core.config import InferenceConfig
-        default = InferenceConfig()
-        cfg.confidence_threshold, cfg.margin = default.confidence_threshold, default.margin
-        source = "default"
-        if "confidence_threshold" in self.inference:
-            cfg.confidence_threshold = float(self.inference["confidence_threshold"])
-            cfg.margin = float(self.inference["margin"])
-            source = "checkpoint"
-        if threshold is not None:
-            cfg.confidence_threshold, source = threshold, "command line"
-        if margin is not None:
-            cfg.margin, source = margin, "command line"
-        return source
-
-    @property
-    def sign_classes(self) -> list[str]:
-        """Classes that can be output as words (everything except the background class)."""
-        return [c for c in self.classes if c != BACKGROUND_LABEL]
-
     @torch.no_grad()
-    def predict_proba(self, raw: np.ndarray) -> np.ndarray | None:
-        feats = raw_to_features(raw, self.feat_cfg.seq_len, self.feat_cfg.drop_offscreen_arms)
-        if feats is None:
-            return None
-        x = torch.from_numpy(feats)[None].to(self.device)
+    def predict_features(self, feats: np.ndarray) -> np.ndarray:
+        """Class probabilities for one already-preprocessed clip (seq_len, FEATURE_DIM)."""
+        x = torch.from_numpy(np.ascontiguousarray(feats, dtype=np.float32))[None].to(self.device)
         return torch.softmax(self.model(x), dim=-1)[0].cpu().numpy()
 
-    def predict(self, raw: np.ndarray, top_k: int = 3) -> list[tuple[str, float]]:
-        p = self.predict_proba(raw)
-        if p is None:
-            return []
-        idx = np.argsort(p)[::-1][:top_k]
-        return [(self.classes[i], float(p[i])) for i in idx]
+
+def load_predictor(path, **kw):
+    """Predictor for a .pt checkpoint, OnnxPredictor (core.onnx_model) for a .onnx export."""
+    if str(path).endswith(".onnx"):
+        from core.onnx_model import OnnxPredictor
+        return OnnxPredictor(Path(path), **kw)
+    return Predictor(Path(path), **kw)

@@ -13,6 +13,9 @@ env/
 # data & artifacts (too big for git)
 datasets/
 models/*.pt
+# exported weights (scripts/export_onnx.py): trained on ASL Citizen / WLASL, check the licence before sharing
+models/*.onnx
+models/*.onnx.json
 models/mediapipe/
 reports/*.png
 reports/split.json
@@ -23,5 +26,11 @@ reports/**/split.json
 # live debug dumps (inference --debug)
 debug_segments/
 
+# confirm-mode log (labels + choices only, but from real patients: keep local)
+logs/
+
 # demo sentence videos built from ASL Citizen clips (scripts/make_demo_video.py) - not redistributable
 demo/
+
+# browser demo dependencies (npm install in web/)
+web/node_modules/
