@@ -244,6 +244,29 @@ def draw_landmarks(frame: np.ndarray, debug: dict) -> np.ndarray:
     return frame
 
 
+SKELETON_BG = (34, 28, 24)        # dark slate (BGR)
+HEAD_COLOR = (150, 150, 150)
+
+
+def draw_skeleton(shape, debug: dict) -> np.ndarray:
+    """Only the extracted landmarks on a plain dark canvas of the frame's size: no video pixels,
+    no face. The head is a plain outline circle at the pose nose point, sized by shoulder width,
+    so the hands can be read relative to the body. For demos / sharing without identifying anyone."""
+    import cv2
+
+    h, w = shape[:2]
+    canvas = np.empty((h, w, 3), np.uint8)
+    canvas[:] = SKELETON_BG
+    pose = debug.get("pose")
+    if pose is not None:
+        nose, ls, rs = pose[0], pose[1], pose[2]
+        shoulder_px = float(np.hypot((ls[0] - rs[0]) * w, (ls[1] - rs[1]) * h))
+        if shoulder_px > 5:
+            cv2.circle(canvas, (int(nose[0] * w), int(nose[1] * h)), int(0.3 * shoulder_px), HEAD_COLOR, 2,
+                       cv2.LINE_AA)
+    return draw_landmarks(canvas, debug)
+
+
 def extract_video(path, extractor: LandmarkExtractor, max_frames: int | None = None) -> np.ndarray:
     """Read a whole video file -> (T, RAW_DIM) array."""
     import cv2

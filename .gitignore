@@ -21,3 +21,6 @@ reports/**/split.json
 
 # live debug dumps (inference --debug)
 debug_segments/
+
+# demo sentence videos built from ASL Citizen clips (scripts/make_demo_video.py) - not redistributable
+demo/
