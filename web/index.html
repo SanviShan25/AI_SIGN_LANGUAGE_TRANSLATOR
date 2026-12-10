@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- local demo only: everything is loaded from this machine; nothing is sent anywhere -->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob: data:; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:">
+<title>Sign translator: browser demo (local only)</title>
+<style>
+  :root { color-scheme: dark; --fg: #fff; --bg: #111; --line: #fff; --focus: #ffbf00; }
+  body { margin: 0; font: 18px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--fg); }
+  header { padding: .8rem 1.2rem; border-bottom: 2px solid var(--line); display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 1.3rem; margin: 0; }
+  .badge { border: 2px solid var(--fg); border-radius: 6px; padding: .15rem .5rem; font-weight: 700; }
+  main { display: grid; grid-template-columns: minmax(320px, 3fr) minmax(300px, 2fr); gap: 1.2rem; padding: 1.2rem; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  .stage { position: relative; background: #000; border: 2px solid var(--line); border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 3; }
+  video, canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); }
+  button { font: inherit; font-size: 1.3rem; font-weight: 700; padding: .7rem 1rem; border-radius: 8px; border: 3px solid var(--fg); background: #222; color: var(--fg); cursor: pointer; width: 100%; text-align: left; margin: .25rem 0; }
+  button.primary { background: #fff; color: #000; }
+  button:focus-visible { outline: 4px solid var(--focus); outline-offset: 2px; }
+  .card { border: 4px solid var(--fg); border-radius: 12px; padding: .9rem 1.2rem; margin-bottom: 1rem; }
+  .card .who { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  .big { font-size: 2.6rem; font-weight: 700; line-height: 1.2; min-height: 1.2em; }
+  #status { font-size: 1rem; }
+  #prompt[hidden] { display: none; }
+  .note { font-size: .95rem; opacity: .9; }
+  kbd { border: 1px solid var(--fg); border-radius: 4px; padding: 0 .3rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sign translator: browser demo</h1>
+  <span class="badge">LOCAL ONLY: runs in this tab, no upload</span>
+  <span id="status" role="status" aria-live="polite">Loading models...</span>
+</header>
+<main>
+  <section>
+    <div class="stage"><video id="video" playsinline muted></video><canvas id="overlay"></canvas></div>
+    <p><button id="start" class="primary" disabled>Start camera</button></p>
+    <p class="note">Sign a word, then hold still (~0.4 s) or drop your hands. Keep hands down ~1.5 s to
+      finish the sentence. Camera frames are processed by MediaPipe and the model inside this page
+      (WebAssembly); only 147 landmark numbers per frame are kept, in memory.</p>
+  </section>
+  <section>
+    <div id="prompt" class="card" hidden aria-live="assertive">
+      <div class="who" id="question">Did you mean ...?</div>
+      <div id="options"></div>
+      <p class="note">Keys: <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>, <kbd>0</kbd> or <kbd>N</kbd> = none of these</p>
+    </div>
+    <div class="card"><div class="who">Signed so far</div><div id="gloss" class="big"></div></div>
+    <div class="card"><div class="who">Patient says</div><div id="sentence" class="big" aria-live="polite"></div></div>
+    <p><label><input type="checkbox" id="confirm" checked> Confirm mode (only confirmed words go into the sentence)</label></p>
+    <p><label><input type="checkbox" id="speak"> Speak sentences (on-device voices only)</label></p>
+    <p class="note" id="info"></p>
+    <p class="note">Prototype for simple requests only: not a replacement for a qualified interpreter;
+      never use it for consent, diagnosis or medication decisions.</p>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

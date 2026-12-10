@@ -1,0 +1,10 @@
+{
+  "name": "sign-translator-browser-demo",
+  "private": true,
+  "description": "Local-only browser demo: MediaPipe Tasks JS + onnxruntime-web, no server-side processing",
+  "type": "module",
+  "dependencies": {
+    "@mediapipe/tasks-vision": "^0.10.0",
+    "onnxruntime-web": "^1.20.0"
+  }
+}
