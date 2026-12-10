@@ -1,4 +1,4 @@
-.PHONY: setup models extract train eval live sentence dashboard api test smoke
+.PHONY: setup models extract train eval live sentence patient dashboard api test smoke
 
 setup:      ; pip install -r requirements.txt
 models:     ; python -m scripts.download_models
@@ -7,6 +7,8 @@ train:      ; python -m training.train_transformer
 eval:       ; python -m training.evaluate
 live:       ; python -m inference.realtime_detection
 sentence:   ; python -m inference.sentence_detection
+# healthcare use case: patient model, offline mode (no cloud LLM, no online speech)
+patient:    ; python -m inference.sentence_detection --model models/patient.pt --offline
 dashboard:  ; streamlit run dashboard/app.py
 api:        ; uvicorn api.server:app --reload --port 8000
 test:       ; pytest -q

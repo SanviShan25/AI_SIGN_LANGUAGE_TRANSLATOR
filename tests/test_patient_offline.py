@@ -63,6 +63,8 @@ def test_threshold_precedence():
     cfg = InferenceConfig()
     assert tuned.apply_thresholds(cfg, threshold=0.9) == "command line"
     assert (cfg.confidence_threshold, cfg.margin) == (0.9, 0.6)
+    bare_predictor().apply_thresholds(cfg)  # untuned model after a tuned one: back to defaults
+    assert (cfg.confidence_threshold, cfg.margin) == (0.8, 0.3)
 
 
 # -------------------------------------------------------------- tuning

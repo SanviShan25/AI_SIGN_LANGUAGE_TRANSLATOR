@@ -85,7 +85,11 @@ class Predictor:
 
     def apply_thresholds(self, cfg, threshold: float | None = None, margin: float | None = None):
         """Set cfg.confidence_threshold / cfg.margin: explicit values (CLI flags) win, then the
-        values stored in this checkpoint, else cfg keeps its defaults. Returns where they came from."""
+        values stored in this checkpoint, else the InferenceConfig defaults (so switching from a
+        tuned model to an untuned one never keeps the old values). Returns where they came from."""
+        from core.config import InferenceConfig
+        default = InferenceConfig()
+        cfg.confidence_threshold, cfg.margin = default.confidence_threshold, default.margin
         source = "default"
         if "confidence_threshold" in self.inference:
             cfg.confidence_threshold = float(self.inference["confidence_threshold"])

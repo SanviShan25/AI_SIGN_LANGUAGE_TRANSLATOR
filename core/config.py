@@ -30,6 +30,16 @@ def model_path() -> Path:
 
 REPORTS_DIR = ROOT / "reports"
 
+# models offered in the dashboard's model dropdown: name -> (checkpoint, reports folder, description)
+MODEL_CHOICES = {
+    "patient": (MODELS_DIR / "patient.pt", REPORTS_DIR / "patient",
+                "Healthcare: 16 signs (PAIN / HURT merged), unseen-signer tested"),
+    "combined": (MODELS_DIR / "combined.pt", REPORTS_DIR / "combined",
+                 "General: 50 signs, WLASL + ASL Citizen"),
+    "benchmark": (CHECKPOINT_PATH, REPORTS_DIR, "WLASL-only benchmark, 50 signs"),
+}
+DEFAULT_MODEL_CHOICE = "patient"
+
 
 def data_path(p) -> Path:
     """A data file named in a saved split file (reports/**/split.json), found even if the split

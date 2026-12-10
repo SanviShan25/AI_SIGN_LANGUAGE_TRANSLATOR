@@ -1,13 +1,14 @@
 """Streamlit dashboard.
 
-    streamlit run dashboard/app.py
-    SIGN_MODEL_PATH=models/combined.pt streamlit run dashboard/app.py   # other checkpoint
+    streamlit run dashboard/app.py          # model dropdown: patient (default) / combined / benchmark
+    SIGN_MODEL_PATH=models/x.pt streamlit run dashboard/app.py   # adds this checkpoint, selected first
     SIGN_OFFLINE=1 streamlit run dashboard/app.py   # offline mode: no cloud LLM, no gTTS, no STUN
 
 Tabs: Live webcam (needs streamlit-webrtc) | Upload video | Gloss -> sentence | Model report
 """
 
 import json
+import os
 import sys
 import tempfile
 import threading
@@ -18,7 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import streamlit as st
 
-from core.config import CFG, REPORTS_DIR, model_path
+from core.config import (CFG, DEFAULT_MODEL_CHOICE, MODEL_CHOICES, MODEL_PATH_ENV, REPORTS_DIR, ROOT,
+                         model_path)
 from core.offline import is_offline
 from llm_layer.grammar_correction import _pick_provider, gloss_to_sentence
 from speech.text_to_speech import speak, synthesize_mp3
@@ -29,9 +31,9 @@ st.set_page_config(page_title="AI Sign Language Translator", page_icon="🤟", l
 
 
 @st.cache_resource
-def load_predictor():
+def load_predictor(path: str):
     from core.model import Predictor
-    return Predictor(model_path())
+    return Predictor(Path(path))
 
 
 def new_extractor():
@@ -39,10 +41,10 @@ def new_extractor():
     return LandmarkExtractor()
 
 
-def show_sentence(sentence, backend, speak=True):
+def show_sentence(sentence, backend, say=True):
     st.markdown(f"### 🗣️ {sentence}")
     st.caption(f"grammar backend: {backend}")
-    if speak and sentence:
+    if say and sentence:
         if OFFLINE:  # no gTTS: speak with pyttsx3 on the machine running the dashboard
             speak(sentence)
             st.caption("offline mode: spoken on this computer (pyttsx3), no browser audio")
@@ -61,11 +63,20 @@ st.sidebar.title("🤟 Sign Translator")
 if OFFLINE:
     st.sidebar.success("🔒 **Offline mode**: no cloud LLM, no online speech, no STUN server; "
                        "only landmarks are processed, on this machine.")
+choices = dict(MODEL_CHOICES)
+default_choice = DEFAULT_MODEL_CHOICE
+if os.getenv(MODEL_PATH_ENV, "").strip():  # $SIGN_MODEL_PATH: offered first and selected
+    default_choice = f"custom ({model_path().name})"
+    choices = {default_choice: (model_path(), REPORTS_DIR, f"${MODEL_PATH_ENV}"), **choices}
+names = list(choices)
+choice = st.sidebar.selectbox("Model", names, index=names.index(default_choice),
+                              format_func=lambda n: f"{n}: {choices[n][2]}")
+ckpt_path, reports_dir, _ = choices[choice]
 predictor = None
 try:
-    predictor = load_predictor()
+    predictor = load_predictor(str(ckpt_path))
     st.sidebar.success(f"Model loaded: {len(predictor.sign_classes)} signs")
-    st.sidebar.caption(f"checkpoint: {model_path().name}")
+    st.sidebar.caption(f"checkpoint: {Path(ckpt_path).name}")
     if predictor.metrics.get("val_acc") is not None:
         st.sidebar.metric("Validation accuracy", f"{predictor.metrics['val_acc']:.1%}")
     with st.sidebar.expander("Known signs"):
@@ -78,10 +89,10 @@ st.sidebar.caption(f"LLM provider: **{_pick_provider()}** "
                    + ("(offline mode: rule-based or local ollama only)" if OFFLINE
                       else "(set SIGN_LLM_PROVIDER / API key; SIGN_OFFLINE=1 keeps it local)"))
 CFG.inference.confidence_threshold = st.sidebar.slider(
-    "Confidence threshold", 0.1, 0.99, CFG.inference.confidence_threshold, 0.05,
+    "Confidence threshold", 0.1, 0.99, CFG.inference.confidence_threshold, 0.05, key=f"threshold_{choice}",
     help="Minimum top-1 probability to accept a word (default: the value tuned for this model).")
 CFG.inference.margin = st.sidebar.slider(
-    "Margin (top-1 minus top-2)", 0.0, 0.9, CFG.inference.margin, 0.05,
+    "Margin (top-1 minus top-2)", 0.0, 0.9, CFG.inference.margin, 0.05, key=f"margin_{choice}",
     help="Reject a word when the second guess is this close (default: the value tuned for this model).")
 speak_out = st.sidebar.toggle("Speak result", value=True)
 
@@ -132,7 +143,7 @@ with live_tab:
 
         c1, c2 = st.columns([3, 2])
         with c1:
-            ctx = webrtc_streamer(key="sign", mode=WebRtcMode.SENDRECV,
+            ctx = webrtc_streamer(key=f"sign_{choice}", mode=WebRtcMode.SENDRECV,
                                   video_processor_factory=Processor,
                                   media_stream_constraints={"video": True, "audio": False},
                                   rtc_configuration={"iceServers": [] if OFFLINE else
@@ -192,7 +203,8 @@ with gloss_tab:
 
 # ------------------------------------------------------------------- report
 with report_tab:
-    mpath = REPORTS_DIR / "metrics.json"
+    st.caption(f"reports: `{Path(reports_dir).relative_to(ROOT) if Path(reports_dir).is_relative_to(ROOT) else reports_dir}`")
+    mpath = reports_dir / "metrics.json"
     if not mpath.exists():
         st.info("Run `python -m training.evaluate` to generate the report.")
     else:
@@ -203,9 +215,9 @@ with report_tab:
         c[2].metric("Macro F1", f"{m['macro_f1']:.3f}")
         c[3].metric("Classes", m["num_classes"])
         for img in ["training_curves.png", "confusion_matrix.png"]:
-            if (REPORTS_DIR / img).exists():
-                st.image(str(REPORTS_DIR / img))
+            if (reports_dir / img).exists():
+                st.image(str(reports_dir / img))
         for txtf in ["worst_confusions.txt", "classification_report.txt"]:
-            if (REPORTS_DIR / txtf).exists():
+            if (reports_dir / txtf).exists():
                 with st.expander(txtf):
-                    st.code((REPORTS_DIR / txtf).read_text())
+                    st.code((reports_dir / txtf).read_text())
