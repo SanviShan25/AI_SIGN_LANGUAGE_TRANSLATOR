@@ -1,23 +1,86 @@
 {
   "test_samples": 948,
-  "top1_accuracy": 0.9219409282700421,
-  "top5_accuracy": 0.9810126582278481,
-  "macro_f1": 0.8923773566962636,
+  "top1_accuracy": 0.9240506329113924,
+  "top5_accuracy": 0.9767932489451476,
+  "macro_f1": 0.877255178085847,
   "num_classes": 50,
-  "best_val_acc": 0.9325842696629213,
+  "has_background_class": true,
+  "best_val_acc": 0.8491735537190083,
   "model": "models/combined.pt",
+  "threshold": 0.8,
+  "margin": 0.3,
+  "decision": {
+    "accepted_correct": 0.8438818565400844,
+    "accepted_wrong": 0.017932489451476793,
+    "rejected": 0.13818565400843882
+  },
+  "live_sim": {
+    "correct": 0.7858649789029536,
+    "correct_with_extra": 0.046413502109704644,
+    "wrong": 0.015822784810126583,
+    "missed": 0.1518987341772152
+  },
   "by_source": {
     "ASL Citizen": {
       "test_samples": 855,
-      "top1_accuracy": 0.9438596491228071,
-      "top5_accuracy": 0.9894736842105263,
-      "macro_f1": 0.9242893563684105
+      "top1_accuracy": 0.9473684210526315,
+      "top5_accuracy": 0.991812865497076,
+      "macro_f1": 0.9132475134215574,
+      "decision": {
+        "accepted_correct": 0.8690058479532163,
+        "accepted_wrong": 0.012865497076023392,
+        "rejected": 0.11812865497076024
+      },
+      "live_sim": {
+        "correct": 0.8175438596491228,
+        "correct_with_extra": 0.04093567251461988,
+        "wrong": 0.011695906432748537,
+        "missed": 0.12982456140350876
+      }
     },
     "WLASL": {
       "test_samples": 93,
-      "top1_accuracy": 0.7204301075268817,
-      "top5_accuracy": 0.9032258064516129,
-      "macro_f1": 0.6774285714285714
+      "top1_accuracy": 0.7096774193548387,
+      "top5_accuracy": 0.8387096774193549,
+      "macro_f1": 0.6620915032679738,
+      "decision": {
+        "accepted_correct": 0.6129032258064516,
+        "accepted_wrong": 0.06451612903225806,
+        "rejected": 0.3225806451612903
+      },
+      "live_sim": {
+        "correct": 0.4946236559139785,
+        "correct_with_extra": 0.0967741935483871,
+        "wrong": 0.053763440860215055,
+        "missed": 0.3548387096774194
+      }
+    }
+  },
+  "background": {
+    "clips": 351,
+    "false_positive_rate": 0.150997150997151,
+    "live_false_positive_rate": 0.06552706552706553,
+    "by_kind": {
+      "drift": {
+        "clips": 107,
+        "false_positive_rate": 0.14953271028037382,
+        "live_false_positive_rate": 0.102803738317757
+      },
+      "edge": {
+        "clips": 81,
+        "false_positive_rate": 0.13580246913580246,
+        "live_false_positive_rate": 0.012345679012345678
+      },
+      "move": {
+        "clips": 60,
+        "false_positive_rate": 0.18333333333333332,
+        "live_false_positive_rate": 0.18333333333333332
+      },
+      "static": {
+        "clips": 103,
+        "false_positive_rate": 0.14563106796116504,
+        "live_false_positive_rate": 0.0
+      }
     }
   }
 }

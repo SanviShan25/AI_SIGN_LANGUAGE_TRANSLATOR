@@ -31,7 +31,7 @@ OpenCV app · Streamlit dashboard · REST API     inference/ · dashboard/ · ap
 | Folder | What it does |
 |---|---|
 | `core/` | config, landmark extraction, features, model, streaming recogniser, pipeline (shared by everything) |
-| `data_collection/` | `extract_landmarks.py` (videos → .npy), `record_signs.py` (webcam → .npy), `collect_data.py` (webcam → video) |
+| `data_collection/` | `extract_landmarks.py` (videos → .npy), `record_signs.py` (webcam → .npy), `record_background.py` (you not signing → `_none` clips), `collect_data.py` (webcam → video) |
 | `training/` | `train_transformer.py`, `evaluate.py` (held-out test set, confusion matrix, curves) |
 | `inference/` | `realtime_detection.py` (words), `sentence_detection.py` (full pipeline with speech) |
 | `llm_layer/` | gloss → natural sentence |
@@ -73,11 +73,16 @@ Record with different lighting, distance, clothes and both hands. 30+ clips per 
 python -m training.train_transformer   # WLASL only → models/sign_transformer.pt
 python -m training.evaluate          # → reports/metrics.json, confusion_matrix.png, ...
 
-# combined model (WLASL + your own recordings) for the live demo
-python -m training.train_transformer --data datasets/landmarks datasets/own_landmarks \
-    --out models/combined.pt --reports reports/combined
+# combined model for the live demo (see Results): WLASL + ASL Citizen + background class "_none"
+python -m scripts.make_background                     # builds datasets/background_landmarks/_none
+python -m data_collection.record_background --seconds 60   # optional: you NOT signing -> more _none clips
+python -m training.train_transformer --data datasets/landmarks datasets/asl_citizen_landmarks \
+    datasets/background_landmarks --out models/combined.pt --reports reports/combined --robust-framing
 python -m training.evaluate --model models/combined.pt --reports reports/combined
 ```
+`--robust-framing` (for webcam models) trains with simulated tight framing (idle hand out of view,
+hands below the shoulders cut off, arm points missing) and ignores off-screen arm points. It is
+stored in the checkpoint; the WLASL benchmark model does not use it.
 
 ### 3. Run it
 ```bash
@@ -95,7 +100,24 @@ SIGN_MODEL_PATH=models/combined.pt uvicorn api.server:app --port 8000
 ```
 (`SIGN_MODEL_PATH` may be absolute or relative to the project root.)
 
-**How to sign for the live app:** sign a word, drop your hands out of view for a moment, sign the next word. Keep hands down ~1.5 s (or press ENTER) to finish the sentence.
+**Camera framing matters.** The training videos show the upper body down to about the waist
+(shoulders at ~50-75 % of the image height, the resting hand visible). Sit back or lower/tilt the
+camera so your chest and resting hands are in view; the live apps show an orange hint when the
+view is too tight. The segmentation follows the measured camera frame rate, so 15 fps works too.
+
+**How to sign for the live app:** sign a word, then hold your hands still for ~0.4 s or drop them
+out of view, sign the next word. Keep hands down or resting ~1.5 s (or press ENTER) to finish the
+sentence. Resting hands (desk, near the face) are ignored.
+
+Live options (both live apps; threshold and margin are also sliders in the dashboard sidebar):
+```bash
+python -m inference.sentence_detection --model models/combined.pt --threshold 0.8 --margin 0.3 --debug
+```
+`--threshold` / `--margin`: accept a word only if top-1 >= threshold and top-1 minus top-2 >= margin.
+`--debug [DIR]`: save every segment (raw landmarks `.npy` + `.json` with kind, reason, top-3, fps) to
+`debug_segments/` (git-ignored), including discarded ones.
+Segmentation settings (stillness 0.4 s, minimum hand travel, max length) are in
+`InferenceConfig` in `core/config.py`.
 
 ### LLM layer (optional)
 Works offline with a rule-based fallback. For proper grammar set one of:
@@ -124,10 +146,11 @@ docker run -p 8000:8000 -v $PWD/models:/app/models sign-translator
 ## Design decisions
 
 - **Landmarks, not pixels.** 147 numbers per frame instead of a full image: trains on a laptop, robust to background and skin tone, runs in real time on CPU.
-- **Hands put in fixed left/right slots** by MediaPipe handedness, plus upper-body pose, because where a sign happens relative to the body changes its meaning.
+- **Hands put in fixed left/right slots** by the nearest pose wrist (MediaPipe's handedness label only as a fallback, it flips on mirrored images), plus upper-body pose, because where a sign happens relative to the body changes its meaning.
 - **Body-relative normalisation** (centred on shoulders, scaled by shoulder width), so distance from camera and position in frame don't matter. Covered by a unit test.
 - **Augmentation:** speed change, temporal crop, rotation, scale, jitter, left/right mirroring, simulated tracking loss.
-- **Hand-presence segmentation** instead of a blind sliding window, so one sign gives one prediction and the confidence threshold rejects garbage.
+- **Motion-aware segmentation** instead of a blind sliding window: a sign ends when the hands leave the view or stay still for ~0.4 s; segments with almost no hand travel or longer than 3 s are discarded without predicting.
+- **Strict rejection + background class:** a word needs top-1 >= 0.8 and a 0.3 lead over top-2, and a "_none" class (built from idle frames, held hands, fidgeting and generic movements in the training videos) absorbs non-signs. "_none" is never output.
 - **Held-out test split** saved in `reports/split.json`; the reported accuracy is never on training data.
 
 ## Results
@@ -155,15 +178,43 @@ train/val/test split is identical to the benchmark above, so the WLASL rows are 
 | WLASL-only (benchmark) | WLASL | 93 | 60.2 % | 87.1 % | 0.547 |
 | WLASL-only (benchmark) | ASL Citizen, unseen signers | 855 | 65.7 % | 83.0 % | 0.638 |
 | WLASL-only (benchmark) | overall | 948 | 65.2 % | 83.4 % | 0.638 |
-| **Combined** | WLASL | 93 | 72.0 % | 90.3 % | 0.677 |
-| **Combined** | ASL Citizen, unseen signers | 855 | **94.4 %** | 98.9 % | 0.924 |
-| **Combined** | overall | 948 | 92.2 % | 98.1 % | 0.892 |
+| Combined v1 (no background class) | WLASL | 93 | 72.0 % | 90.3 % | 0.677 |
+| Combined v1 (no background class) | ASL Citizen, unseen signers | 855 | 94.4 % | 98.9 % | 0.924 |
+| Combined v1 (no background class) | overall | 948 | 92.2 % | 98.1 % | 0.892 |
+| Combined v2 (+ `_none`) | WLASL | 93 | 73.1 % | 84.9 % | 0.706 |
+| Combined v2 (+ `_none`) | ASL Citizen, unseen signers | 855 | 94.4 % | 98.6 % | 0.917 |
+| Combined v2 (+ `_none`) | overall | 948 | 92.3 % | 97.3 % | 0.883 |
+| **Combined v3 (+ `--robust-framing`, current)** | WLASL | 93 | 71.0 % | 83.9 % | 0.662 |
+| **Combined v3 (+ `--robust-framing`, current)** | ASL Citizen, unseen signers | 855 | **94.7 %** | 99.2 % | 0.913 |
+| **Combined v3 (+ `--robust-framing`, current)** | overall | 948 | 92.4 % | 97.7 % | 0.877 |
+
+Tight webcam framing (ASL Citizen test signers with the idle hand removed and hands below a
+head-and-shoulders crop line erased, i.e. what a close laptop camera sees): v2 50.2 % top-1 /
+34.7 % live correct -> **v3 82.0 % / 61.8 %**.
+
+Top-1 here is the plain argmax on sign clips, as before. **Live behaviour** (each held-out clip
+fed through the real streaming recogniser; background = 351 held-out `_none` clips built only
+from test videos / test signers):
+
+| Setup | Signs → correct word | Background → any word (false positive) |
+|---|---|---|
+| v1 + old live pipeline (threshold 0.55, no margin, no stillness/motion rules) | 85.8 % | 74.9 % |
+| v1 + new pipeline (0.8 / 0.3, stillness end, motion + length discards) | 80.3 % | 18.2 % |
+| v2 + new pipeline | 79.9 % | 6.8 % |
+| **v3 + new pipeline (current)** | 78.6 % | **6.6 %** |
+
+v2 false positives by kind: static held hands 0 %, idle edges of videos 1.2 %, slow drifting /
+fidgeting 7.5 %, smooth generic movements 25 %. Of the sign clips, 79.9 % give exactly the right
+word, 4.9 % the right word plus an extra, 2.5 % a wrong word and 12.8 % nothing (mostly a sign
+split by a pause > 0.4 s, or rejected as unsure). The background clips are synthetic/derived, not
+real webcam footage of you: record some with `record_background` for a realistic estimate.
 
 ```bash
 python -m scripts.prepare_asl_citizen --map delay=POSTPONE what=WHAT1+WHAT2   # ~1.1 GB, only these classes
 python -m data_collection.extract_landmarks --src datasets/ASL_CITIZEN --out datasets/asl_citizen_landmarks --workers 4
+python -m scripts.make_background
 python -m training.train_transformer --data datasets/landmarks datasets/asl_citizen_landmarks \
-    --out models/combined.pt --reports reports/combined
+    datasets/background_landmarks --out models/combined.pt --reports reports/combined
 python -m training.evaluate --model models/combined.pt --reports reports/combined
 # WLASL-only model on the same combined test set:
 python -m training.evaluate --split reports/combined/split.json --reports reports/wlasl_model_on_combined_test
