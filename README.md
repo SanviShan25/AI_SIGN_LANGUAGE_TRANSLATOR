@@ -226,7 +226,11 @@ The preprocessing is a JavaScript port of `core/preprocessing.py` (`web/features
 `tests/test_web_parity.py` checks with Node that it gives the same features, segmentation
 events and model outputs as Python on saved landmark clips (skipped when `node` is not installed).
 Tested in headless Chrome with a demo video as a fake camera: the three healthcare sentences
-came out right through the confirm prompts. Not benchmarked for speed.
+came out right through the confirm prompts. Not benchmarked for speed. That test uses a
+self-test mode (starts at once, picks option 1 for every prompt), which only switches on when
+the page is opened from localhost with `?selftest` **and** the server was started with
+`SIGN_WEB_SELFTEST=1` by the test runner; otherwise `?selftest` is ignored (`web/selftest.js`,
+`tests/test_selftest_gate.py`).
 
 > **Not for publishing yet. Do NOT commit the .onnx file: the weights are trained on ASL
 > Citizen data and the license must be checked before sharing them.** `models/*.onnx` is in
@@ -485,4 +489,4 @@ in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#reproducing-the-numbers).
 - Authentication for the API.
 - Face landmarks for facial grammar; continuous recognition.
 - Indian Sign Language (ISL) support via the INCLUDE dataset.
-- Export to ONNX / TFLite for mobile; run MediaPipe in the browser and call `/translate/landmarks`.
+- A mobile / tablet app (TFLite or ONNX on-device); share the browser demo once the ASL Citizen licence allows it.

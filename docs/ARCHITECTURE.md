@@ -16,7 +16,7 @@ exact commands behind every number in the [README](../README.md).
 | `dashboard/` | Streamlit app: "Patient conversation" page (patient / staff cards, quick replies, yes/no board, history) and "Translator tools" (live webcam, upload, gloss → sentence, model report); model dropdown, confirm-mode toggle |
 | `api/` | FastAPI server (`/translate/landmarks`, `/translate/video`, `/translate/gloss`, `/speech`) |
 | `scripts/` | dataset preparation (`prepare_wlasl.py`, `prepare_asl_citizen.py`, `links.py`), `make_background.py`, `make_demo_video.py`, `make_synthetic_data.py`, `download_models.py`, `export_onnx.py` (ONNX + int8), `benchmark.py`, `confirm_stats.py`, `serve_web.py` (local browser demo server) |
-| `web/` | browser demo, local only: `index.html`, `app.js` (camera, MediaPipe Tasks JS, onnxruntime-web, UI), `features.js` (JS port of preprocessing, recogniser, decision rule, confirm mode), `tests/parity.mjs` (used by `tests/test_web_parity.py`) |
+| `web/` | browser demo, local only: `index.html`, `app.js` (camera, MediaPipe Tasks JS, onnxruntime-web, UI), `features.js` (JS port of preprocessing, recogniser, decision rule, confirm mode), `selftest.js` (self-test gate), `tests/parity.mjs` + `tests/selftest_gate.mjs` (used by `tests/test_web_parity.py`, `tests/test_selftest_gate.py`) |
 | `tests/` | pytest; no datasets, models, webcam or network needed (checkpoint tests skip without models) |
 | `reports/` | metrics per model: `reports/` (WLASL benchmark), `combined/`, `patient/` (incl. `confirm.json`), `patient_16/`, `wlasl_model_on_combined_test/`, `benchmark/` |
 | git-ignored | `datasets/`, `models/*.pt`, `models/*.onnx` (+ `.onnx.json`), `demo/`, `debug_segments/`, `logs/`, `web/node_modules/`, `venv/` |
@@ -67,6 +67,7 @@ the feature settings (sequence length, `drop_offscreen_arms`) are stored in each
 | Staff side: big high-contrast cards, quick replies, yes/no board, session-only history | `dashboard/app.py`: `bubble`, `add_message`, `QUICK_REPLIES`, page `PAGES[0]` |
 | ONNX export (softmax inside the graph) and int8 dynamic quantisation | `scripts/export_onnx.py`: `export`, `quantize`; metadata via `core/onnx_model.py`: `meta_path` |
 | Browser demo: same preprocessing in JS, local-only server, no uploads | `web/features.js`: `rawToFeatures`, `StreamingRecognizer`; `scripts/serve_web.py`: `Handler.translate_path`, `MODEL_FILES`, `LOOPBACK`; CSP in `web/index.html` |
+| Browser self-test only on localhost + `SIGN_WEB_SELFTEST=1` (never auto-answers for a patient) | `web/selftest.js`: `selftestEnabled`; `scripts/serve_web.py`: `Handler.do_GET`, `selftest_requested` |
 | Portable dataset links and split paths (project can move) | `scripts/links.py`: `make_link`; `core/config.py`: `data_path`, `portable_path` |
 
 ## Reproducing the numbers

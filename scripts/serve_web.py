@@ -2,6 +2,7 @@
 
     make web                     # installs the JS libraries, exports the model, then runs this
     python -m scripts.serve_web  # http://127.0.0.1:8080
+    SIGN_WEB_SELFTEST=1 python -m scripts.serve_web   # automated tests only: allows ?selftest
 
 The server only hands out files: web/ (page, code, libraries in web/node_modules) and four model
 files from models/ (patient.onnx + .json and the two MediaPipe .task files). All processing
@@ -16,6 +17,8 @@ from __future__ import annotations
 import argparse
 import functools
 import http.server
+import json
+import os
 from pathlib import Path
 
 from core.config import MODELS_DIR, ROOT
@@ -28,6 +31,11 @@ MODEL_FILES = {  # URL path -> file (nothing else under models/ is served)
     "/models/mediapipe/pose_landmarker_lite.task": MODELS_DIR / "mediapipe" / "pose_landmarker_lite.task",
 }
 LOOPBACK = {"127.0.0.1", "localhost", "::1"}
+SELFTEST_ENV = "SIGN_WEB_SELFTEST"  # set only by automated test runners (web/selftest.js)
+
+
+def selftest_requested() -> bool:
+    return os.getenv(SELFTEST_ENV, "").strip() == "1"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -35,6 +43,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                       ".mjs": "text/javascript", ".js": "text/javascript", ".wasm": "application/wasm",
                       ".onnx": "application/octet-stream", ".task": "application/octet-stream",
                       ".json": "application/json"}
+    selftest = False  # main() sets it from $SIGN_WEB_SELFTEST; /selftest.json is 404 unless True
+
+    def do_GET(self):
+        if self.path.split("?", 1)[0] == "/selftest.json":
+            if not (self.selftest and self.client_address[0] in {"127.0.0.1", "::1"}):
+                return self.send_error(404)
+            body = json.dumps({"selftest": True}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
+        return super().do_GET()
+
+    def do_HEAD(self):
+        if self.path.split("?", 1)[0] == "/selftest.json":
+            return self.send_error(404)
+        return super().do_HEAD()
 
     def translate_path(self, path: str) -> str:
         clean = path.split("?", 1)[0].split("#", 1)[0]
@@ -69,6 +96,9 @@ def main():
         missing.append("web/node_modules (cd web && npm install)")
     if missing:
         raise SystemExit("missing: " + ", ".join(missing) + "  (run `make web`)")
+    Handler.selftest = selftest_requested()
+    if Handler.selftest:
+        print(f"{SELFTEST_ENV}=1: self-test mode can be switched on with ?selftest (automated tests only)")
     handler = functools.partial(Handler, directory=str(WEB))
     with http.server.ThreadingHTTPServer((args.host, args.port), handler) as httpd:
         print(f"browser demo: http://{args.host}:{args.port}  (local only, Ctrl+C to stop)")

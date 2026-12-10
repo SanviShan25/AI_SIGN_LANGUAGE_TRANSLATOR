@@ -3,6 +3,7 @@
 import { FilesetResolver, HandLandmarker, PoseLandmarker } from "./node_modules/@mediapipe/tasks-vision/vision_bundle.mjs";
 import * as ort from "./node_modules/onnxruntime-web/dist/ort.wasm.min.mjs";
 import { ConfirmSession, FpsMeter, NONE_CHOICE, StreamingRecognizer, frameVector, rawToFeatures, ruleBased } from "./features.js";
+import { selftestEnabled } from "./selftest.js";
 
 const $ = (id) => document.getElementById(id);
 const video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
@@ -11,13 +12,15 @@ const HAND_EDGES = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 
 
 let meta, session, hands, pose, rec, confirm, display, lastTime = -1;
 const meter = new FpsMeter();
-// ?selftest: automated check only (tests with a fake camera): start at once, answer option 1,
-// collect the sentences in window.selftest. Never use it with a patient.
-const SELFTEST = new URLSearchParams(location.search).has("selftest");
-window.selftest = { sentences: [], prompts: 0 };
+// Self-test (automated checks with a fake camera only): start at once, answer option 1, collect
+// the sentences in window.selftest. Off unless selftest.js allows it (?selftest + loopback host +
+// server started with SIGN_WEB_SELFTEST=1); otherwise ignored, nothing shown.
+let SELFTEST = false;
 const status = (t) => { $("status").textContent = t; };
 
 async function load() {
+  SELFTEST = await selftestEnabled(location, fetch);
+  if (SELFTEST) window.selftest = { sentences: [], prompts: 0 };
   meta = await (await fetch("models/patient.onnx.json")).json();
   display = (w) => (w ? meta.display[w] ?? w.toUpperCase() : "");
   ort.env.wasm.wasmPaths = new URL("node_modules/onnxruntime-web/dist/", location.href).href;
@@ -89,7 +92,7 @@ function handle(ev) {
 function finish(words) {
   const sentence = ruleBased(words.map((w) => w.toUpperCase()));
   $("sentence").textContent = sentence;
-  window.selftest.sentences.push(sentence);
+  if (SELFTEST) window.selftest.sentences.push(sentence);
   if ($("speak").checked) say(sentence);
 }
 
