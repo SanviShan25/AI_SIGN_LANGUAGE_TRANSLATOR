@@ -1,0 +1,281 @@
+{
+ "model": "models/patient.pt",
+ "threshold": 0.7,
+ "margin": 0.6,
+ "assumption": "patient picks the right sign if it is among the 3 options, else 'none of these'",
+ "lower_bound": 0.65,
+ "chosen_on": "validation split",
+ "constraint": {
+  "max_background_prompted": 0.1
+ },
+ "test": {
+  "sign_clips": 225,
+  "background_clips": 118,
+  "correct_with_confirmation": 0.8577777777777778,
+  "correct_via_did_you_mean": 0.03111111111111111,
+  "no_prompt": 0.13777777777777778,
+  "taps_per_sign": 0.9111111111111111,
+  "extra_taps_per_sign": 0.04888888888888889,
+  "picked_option": {
+   "1": 0.9853658536585366,
+   "2": 0.004878048780487805,
+   "3": 0.004878048780487805,
+   "0": 0.004878048780487805
+  },
+  "background_prompted": 0.09322033898305085,
+  "taps_per_background_clip": 0.09322033898305085
+ },
+ "test_without_did_you_mean": {
+  "sign_clips": 225,
+  "background_clips": 118,
+  "correct_with_confirmation": 0.8311111111111111,
+  "correct_via_did_you_mean": 0.0,
+  "no_prompt": 0.1688888888888889,
+  "taps_per_sign": 0.8711111111111111,
+  "extra_taps_per_sign": 0.04,
+  "picked_option": {
+   "1": 0.9897959183673469,
+   "2": 0.00510204081632653,
+   "3": 0.00510204081632653,
+   "0": 0.0
+  },
+  "background_prompted": 0.07627118644067797,
+  "taps_per_background_clip": 0.07627118644067797
+ },
+ "val_grid": [
+  {
+   "lower_bound": 0.1,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9705882352941176,
+   "correct_via_did_you_mean": 0.10294117647058823,
+   "no_prompt": 0.029411764705882353,
+   "taps_per_sign": 1.0735294117647058,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9726027397260274,
+    "2": 0.0136986301369863,
+    "3": 0.0136986301369863,
+    "0": 0.0
+   },
+   "background_prompted": 0.25806451612903225,
+   "taps_per_background_clip": 0.25806451612903225
+  },
+  {
+   "lower_bound": 0.15,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9705882352941176,
+   "correct_via_did_you_mean": 0.10294117647058823,
+   "no_prompt": 0.029411764705882353,
+   "taps_per_sign": 1.0735294117647058,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9726027397260274,
+    "2": 0.0136986301369863,
+    "3": 0.0136986301369863,
+    "0": 0.0
+   },
+   "background_prompted": 0.25806451612903225,
+   "taps_per_background_clip": 0.25806451612903225
+  },
+  {
+   "lower_bound": 0.2,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9705882352941176,
+   "correct_via_did_you_mean": 0.10294117647058823,
+   "no_prompt": 0.029411764705882353,
+   "taps_per_sign": 1.0735294117647058,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9726027397260274,
+    "2": 0.0136986301369863,
+    "3": 0.0136986301369863,
+    "0": 0.0
+   },
+   "background_prompted": 0.25806451612903225,
+   "taps_per_background_clip": 0.25806451612903225
+  },
+  {
+   "lower_bound": 0.25,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9705882352941176,
+   "correct_via_did_you_mean": 0.10294117647058823,
+   "no_prompt": 0.029411764705882353,
+   "taps_per_sign": 1.0735294117647058,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9726027397260274,
+    "2": 0.0136986301369863,
+    "3": 0.0136986301369863,
+    "0": 0.0
+   },
+   "background_prompted": 0.25806451612903225,
+   "taps_per_background_clip": 0.25806451612903225
+  },
+  {
+   "lower_bound": 0.3,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9705882352941176,
+   "correct_via_did_you_mean": 0.10294117647058823,
+   "no_prompt": 0.029411764705882353,
+   "taps_per_sign": 1.0735294117647058,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9726027397260274,
+    "2": 0.0136986301369863,
+    "3": 0.0136986301369863,
+    "0": 0.0
+   },
+   "background_prompted": 0.25806451612903225,
+   "taps_per_background_clip": 0.25806451612903225
+  },
+  {
+   "lower_bound": 0.35,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9558823529411765,
+   "correct_via_did_you_mean": 0.08823529411764706,
+   "no_prompt": 0.04411764705882353,
+   "taps_per_sign": 1.0588235294117647,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9861111111111112,
+    "2": 0.013888888888888888,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.25806451612903225,
+   "taps_per_background_clip": 0.25806451612903225
+  },
+  {
+   "lower_bound": 0.4,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9558823529411765,
+   "correct_via_did_you_mean": 0.08823529411764706,
+   "no_prompt": 0.04411764705882353,
+   "taps_per_sign": 1.0588235294117647,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9861111111111112,
+    "2": 0.013888888888888888,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.22580645161290322,
+   "taps_per_background_clip": 0.22580645161290322
+  },
+  {
+   "lower_bound": 0.45,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9411764705882353,
+   "correct_via_did_you_mean": 0.07352941176470588,
+   "no_prompt": 0.058823529411764705,
+   "taps_per_sign": 1.0441176470588236,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 0.9859154929577465,
+    "2": 0.014084507042253521,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.22580645161290322,
+   "taps_per_background_clip": 0.22580645161290322
+  },
+  {
+   "lower_bound": 0.5,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9264705882352942,
+   "correct_via_did_you_mean": 0.058823529411764705,
+   "no_prompt": 0.07352941176470588,
+   "taps_per_sign": 1.0294117647058822,
+   "extra_taps_per_sign": 0.10294117647058823,
+   "picked_option": {
+    "1": 1.0,
+    "2": 0.0,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.16129032258064516,
+   "taps_per_background_clip": 0.16129032258064516
+  },
+  {
+   "lower_bound": 0.55,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.9264705882352942,
+   "correct_via_did_you_mean": 0.058823529411764705,
+   "no_prompt": 0.07352941176470588,
+   "taps_per_sign": 1.0147058823529411,
+   "extra_taps_per_sign": 0.08823529411764706,
+   "picked_option": {
+    "1": 1.0,
+    "2": 0.0,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.16129032258064516,
+   "taps_per_background_clip": 0.16129032258064516
+  },
+  {
+   "lower_bound": 0.6,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.8970588235294118,
+   "correct_via_did_you_mean": 0.029411764705882353,
+   "no_prompt": 0.10294117647058823,
+   "taps_per_sign": 0.9852941176470589,
+   "extra_taps_per_sign": 0.08823529411764706,
+   "picked_option": {
+    "1": 1.0,
+    "2": 0.0,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.0967741935483871,
+   "taps_per_background_clip": 0.0967741935483871
+  },
+  {
+   "lower_bound": 0.65,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.8970588235294118,
+   "correct_via_did_you_mean": 0.029411764705882353,
+   "no_prompt": 0.10294117647058823,
+   "taps_per_sign": 0.9705882352941176,
+   "extra_taps_per_sign": 0.07352941176470588,
+   "picked_option": {
+    "1": 1.0,
+    "2": 0.0,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.0967741935483871,
+   "taps_per_background_clip": 0.0967741935483871
+  },
+  {
+   "lower_bound": 0.7,
+   "sign_clips": 68,
+   "background_clips": 31,
+   "correct_with_confirmation": 0.8823529411764706,
+   "correct_via_did_you_mean": 0.014705882352941176,
+   "no_prompt": 0.11764705882352941,
+   "taps_per_sign": 0.9558823529411765,
+   "extra_taps_per_sign": 0.07352941176470588,
+   "picked_option": {
+    "1": 1.0,
+    "2": 0.0,
+    "3": 0.0,
+    "0": 0.0
+   },
+   "background_prompted": 0.0967741935483871,
+   "taps_per_background_clip": 0.0967741935483871
+  }
+ ]
+}

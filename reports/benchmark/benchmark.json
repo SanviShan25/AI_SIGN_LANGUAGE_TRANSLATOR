@@ -1,0 +1,198 @@
+{
+ "machine": {
+  "python": "3.12.16",
+  "os": "macOS 27.2.1",
+  "model": "MacBook Air",
+  "chip": "Apple M4",
+  "memory": "16 GB",
+  "torch": "2.15.0",
+  "onnxruntime": "1.32.0"
+ },
+ "mediapipe": {
+  "median_ms": 40.04654200252844,
+  "p95_ms": 72.76534179545703,
+  "n": 717
+ },
+ "segment_speed": {
+  "torch-cpu": {
+   "preprocess": {
+    "median_ms": 0.31770800342201255,
+    "p95_ms": 0.4875538532360224,
+    "n": 100
+   },
+   "model": {
+    "median_ms": 1.6553545028727967,
+    "p95_ms": 2.9477833035343792,
+    "n": 300
+   }
+  },
+  "torch-mps": {
+   "preprocess": {
+    "median_ms": 0.2716670023801271,
+    "p95_ms": 0.4472607040952423,
+    "n": 100
+   },
+   "model": {
+    "median_ms": 4.444563001015922,
+    "p95_ms": 13.169387496600397,
+    "n": 300
+   }
+  },
+  "onnx-fp32": {
+   "preprocess": {
+    "median_ms": 0.5658955014951061,
+    "p95_ms": 1.8115027458406976,
+    "n": 100
+   },
+   "model": {
+    "median_ms": 2.87689600372687,
+    "p95_ms": 7.199449648032896,
+    "n": 300
+   }
+  },
+  "onnx-int8": {
+   "preprocess": {
+    "median_ms": 0.5362504998629447,
+    "p95_ms": 1.0182562462432543,
+    "n": 100
+   },
+   "model": {
+    "median_ms": 2.2462284978246316,
+    "p95_ms": 6.627837205087417,
+    "n": 300
+   }
+  }
+ },
+ "end_to_end": {
+  "backend": "torch-mps",
+  "video": "demo/patient/reel.mp4",
+  "words": [
+   {
+    "word": "headache",
+    "frame": 77,
+    "shown_s": 2.6,
+    "compute_ms": 68.9911259978544,
+    "after_sign_end_s": 0.07000000000000028,
+    "latency_ms": 138.99112599785468
+   },
+   {
+    "word": "medicine",
+    "frame": 155,
+    "shown_s": 5.2,
+    "compute_ms": 36.88258399779443,
+    "after_sign_end_s": 0.1299999999999999,
+    "latency_ms": 166.8825839977943
+   },
+   {
+    "word": "pain",
+    "frame": 269,
+    "shown_s": 9.0,
+    "compute_ms": 40.039501000137534,
+    "after_sign_end_s": 0.02999999999999936,
+    "latency_ms": 70.0395010001369
+   },
+   {
+    "word": "help",
+    "frame": 349,
+    "shown_s": 11.666666666666666,
+    "compute_ms": 54.580915995757096,
+    "after_sign_end_s": 0.42666666666666586,
+    "latency_ms": 481.24758266242293
+   },
+   {
+    "word": "doctor",
+    "frame": 418,
+    "shown_s": 13.966666666666667,
+    "compute_ms": 65.53787500160979,
+    "after_sign_end_s": 0.29666666666666686,
+    "latency_ms": 362.20454166827665
+   },
+   {
+    "word": "bathroom",
+    "frame": 555,
+    "shown_s": 18.533333333333335,
+    "compute_ms": 54.31704199872911,
+    "after_sign_end_s": 0.03333333333333499,
+    "latency_ms": 87.6503753320641
+   },
+   {
+    "word": "please",
+    "frame": 643,
+    "shown_s": 21.466666666666665,
+    "compute_ms": 42.31454199907603,
+    "after_sign_end_s": 0.06666666666666288,
+    "latency_ms": 108.9812086657389
+   }
+  ],
+  "latency": {
+   "median_ms": 138.99112599785468,
+   "p95_ms": 445.53467036417896,
+   "n": 7
+  },
+  "compute_on_word_frame": {
+   "median_ms": 54.31704199872911,
+   "p95_ms": 67.95515069898102,
+   "n": 7
+  }
+ },
+ "parameters": 1291600,
+ "size": {
+  "patient.pt": 5.189039,
+  "patient.onnx": 5.234561,
+  "patient.int8.onnx": 1.467534
+ },
+ "peak_ram": [
+  {
+   "backend": "torch-cpu",
+   "peak_rss_mb": 1087.111168,
+   "words": 7,
+   "torch_loaded": true,
+   "runs_mb": [
+    1032.43776,
+    1087.111168,
+    1088.356352
+   ]
+  },
+  {
+   "backend": "onnx-int8",
+   "peak_rss_mb": 943.112192,
+   "words": 7,
+   "torch_loaded": false,
+   "runs_mb": [
+    942.112768,
+    943.112192,
+    948.158464
+   ]
+  }
+ ],
+ "parity": {
+  "torch-cpu": {
+   "sign_clips": 225,
+   "background_clips": 118,
+   "top1": 0.9422222222222222,
+   "live_correct": 0.7866666666666666,
+   "wrong_word": 0.008888888888888889,
+   "background_fp": 0.07627118644067797
+  },
+  "onnx-fp32": {
+   "sign_clips": 225,
+   "background_clips": 118,
+   "top1": 0.9422222222222222,
+   "live_correct": 0.7866666666666666,
+   "wrong_word": 0.008888888888888889,
+   "background_fp": 0.07627118644067797,
+   "max_abs_diff_vs_torch-cpu": 0.0,
+   "within_tolerance": true
+  },
+  "onnx-int8": {
+   "sign_clips": 225,
+   "background_clips": 118,
+   "top1": 0.9466666666666667,
+   "live_correct": 0.7866666666666666,
+   "wrong_word": 0.008888888888888889,
+   "background_fp": 0.07627118644067797,
+   "max_abs_diff_vs_torch-cpu": 0.004444444444444473,
+   "within_tolerance": true
+  }
+ }
+}

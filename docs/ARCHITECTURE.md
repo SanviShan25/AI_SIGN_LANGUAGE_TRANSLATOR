@@ -7,18 +7,19 @@ exact commands behind every number in the [README](../README.md).
 
 | Folder | Contents |
 |---|---|
-| `core/` | everything shared: `config.py` (paths, hyper-parameters, model list), `landmarks.py` (MediaPipe → 147 numbers per frame, skeleton drawing), `preprocessing.py` (normalisation, features, augmentation), `motion.py`, `model.py` (Transformer, checkpoint loading, decision-rule defaults), `recognizer.py` (streaming segmentation + accept/reject), `pipeline.py` (landmarks/video → words → sentence), `offline.py` (privacy switch) |
+| `core/` | everything shared: `config.py` (paths, hyper-parameters, model list), `landmarks.py` (MediaPipe → 147 numbers per frame, skeleton drawing), `preprocessing.py` (normalisation, features, augmentation), `motion.py`, `predictor_base.py` (torch-free predictor interface), `model.py` (Transformer, checkpoint loading, `load_predictor`), `onnx_model.py` (ONNX Runtime predictor), `recognizer.py` (streaming segmentation + accept/reject), `confirm.py` (confirm mode, log, simulation), `pipeline.py` (landmarks/video → words → sentence), `offline.py` (privacy switch) |
 | `data_collection/` | `extract_landmarks.py` (videos → `.npy`), `record_signs.py`, `record_background.py`, `collect_data.py` (webcam recording) |
-| `training/` | `train_transformer.py`, `tune_thresholds.py` (validation only), `evaluate.py` (test split) |
-| `inference/` | `realtime_detection.py` (words), `sentence_detection.py` (words → sentence → speech), `video_io.py` (webcam or video file in; window, mp4, GIF out), `debug.py` |
+| `training/` | `train_transformer.py`, `tune_thresholds.py` (validation only), `evaluate.py` (test split), `simulate_confirm.py` (confirm-mode simulation) |
+| `inference/` | `realtime_detection.py` (words), `sentence_detection.py` (words → sentence → speech), `video_io.py` (webcam or video file in; window, mp4, GIF out), `confirm_ui.py` (confirm prompt overlay, keys), `debug.py` |
 | `llm_layer/` | `grammar_correction.py`: gloss → English (Claude / OpenAI / Groq / Ollama / rule-based) |
 | `speech/` | `text_to_speech.py`: pyttsx3 (on-device), gTTS (online, disabled offline) |
-| `dashboard/` | Streamlit app: live webcam, upload, gloss → sentence, model report, model dropdown |
+| `dashboard/` | Streamlit app: "Patient conversation" page (patient / staff cards, quick replies, yes/no board, history) and "Translator tools" (live webcam, upload, gloss → sentence, model report); model dropdown, confirm-mode toggle |
 | `api/` | FastAPI server (`/translate/landmarks`, `/translate/video`, `/translate/gloss`, `/speech`) |
-| `scripts/` | dataset preparation (`prepare_wlasl.py`, `prepare_asl_citizen.py`, `links.py`), `make_background.py`, `make_demo_video.py`, `make_synthetic_data.py`, `download_models.py` |
+| `scripts/` | dataset preparation (`prepare_wlasl.py`, `prepare_asl_citizen.py`, `links.py`), `make_background.py`, `make_demo_video.py`, `make_synthetic_data.py`, `download_models.py`, `export_onnx.py` (ONNX + int8), `benchmark.py`, `confirm_stats.py`, `serve_web.py` (local browser demo server) |
+| `web/` | browser demo, local only: `index.html`, `app.js` (camera, MediaPipe Tasks JS, onnxruntime-web, UI), `features.js` (JS port of preprocessing, recogniser, decision rule, confirm mode), `tests/parity.mjs` (used by `tests/test_web_parity.py`) |
 | `tests/` | pytest; no datasets, models, webcam or network needed (checkpoint tests skip without models) |
-| `reports/` | metrics per model: `reports/` (WLASL benchmark), `combined/`, `patient/`, `patient_16/`, `wlasl_model_on_combined_test/` |
-| git-ignored | `datasets/`, `models/*.pt`, `demo/`, `debug_segments/`, `venv/` |
+| `reports/` | metrics per model: `reports/` (WLASL benchmark), `combined/`, `patient/` (incl. `confirm.json`), `patient_16/`, `wlasl_model_on_combined_test/`, `benchmark/` |
+| git-ignored | `datasets/`, `models/*.pt`, `models/*.onnx` (+ `.onnx.json`), `demo/`, `debug_segments/`, `logs/`, `web/node_modules/`, `venv/` |
 
 ## Data flow
 
@@ -29,12 +30,15 @@ webcam / video file        inference/video_io.py: FrameSource
   → features               core/preprocessing.py: raw_to_features            (body-relative, resampled)
   → Transformer            core/model.py: SignTransformer, Predictor.predict
   → accept / reject        core/recognizer.py: decide                         (threshold, margin, _none)
+  → confirm (optional)     core/confirm.py: ConfirmSession.offer / answer       (top-3 + none; "did you mean")
   → gloss → sentence       llm_layer/grammar_correction.py: gloss_to_sentence
   → speech                 speech/text_to_speech.py: speak / synthesize_mp3
   → overlay / UI / JSON    inference/*_detection.py, dashboard/app.py, api/server.py (via core/pipeline.py)
 ```
 
-Training uses the same `raw_to_features`, so training and inference cannot disagree on features;
+`Predictor.predict` is PyTorch (`core/model.py`) or ONNX Runtime (`core/onnx_model.py`, picked by
+`load_predictor` from the file suffix); the browser runs the same steps in `web/features.js` and
+`web/app.js`. Training uses the same `raw_to_features`, so training and inference cannot disagree on features;
 the feature settings (sequence length, `drop_offscreen_arms`) are stored in each checkpoint.
 
 ## Where each decision lives
@@ -57,6 +61,12 @@ the feature settings (sequence length, `drop_offscreen_arms`) are stored in each
 | Offline mode | `core/offline.py`; `llm_layer/grammar_correction.py`: `_pick_provider`; `speech/text_to_speech.py`; `api/server.py`: `translate_video_ep`; `dashboard/app.py` |
 | Skeleton-only rendering (no pixels, no faces) | `core/landmarks.py`: `draw_skeleton`; `--skeleton` in `inference/video_io.py` |
 | Demo sentences from unseen test signers only | `scripts/make_demo_video.py`: `test_clips`, `choose_signers`, `idle_frames` |
+| Confirm mode: top-3 + none, "Did you mean" between a lower bound and the threshold, only confirmed words in the sentence | `core/confirm.py`: `prompt_kind`, `ConfirmSession`; `inference/sentence_detection.py`: `handle`, `answer`; `inference/confirm_ui.py`: `draw_prompt`; `dashboard/app.py`: `prompt_buttons`, `live_panel`, `upload_panel`; `web/features.js`: `ConfirmSession` |
+| "Did you mean" lower bound chosen on validation (stored in code, checkpoint unchanged) | `training/simulate_confirm.py`: `evaluate`, `main`; `core/confirm.py`: `CONFIRM_DEFAULTS` |
+| Local confirmation log (labels and choices, no video) | `core/confirm.py`: `ConfirmSession._log`, `LOG_PATH`; `scripts/confirm_stats.py`: `stats` |
+| Staff side: big high-contrast cards, quick replies, yes/no board, session-only history | `dashboard/app.py`: `bubble`, `add_message`, `QUICK_REPLIES`, page `PAGES[0]` |
+| ONNX export (softmax inside the graph) and int8 dynamic quantisation | `scripts/export_onnx.py`: `export`, `quantize`; metadata via `core/onnx_model.py`: `meta_path` |
+| Browser demo: same preprocessing in JS, local-only server, no uploads | `web/features.js`: `rawToFeatures`, `StreamingRecognizer`; `scripts/serve_web.py`: `Handler.translate_path`, `MODEL_FILES`, `LOOPBACK`; CSP in `web/index.html` |
 | Portable dataset links and split paths (project can move) | `scripts/links.py`: `make_link`; `core/config.py`: `data_path`, `portable_path` |
 
 ## Reproducing the numbers
@@ -145,7 +155,26 @@ python -m inference.sentence_detection --model models/patient.pt --video demo/pa
     --no-speech --no-window --skeleton --save demo/patient/reel_skeleton.mp4 --gif docs/patient_demo.gif
 ```
 
+**Performance and ONNX parity** (README "Performance"; `reports/benchmark/`). Needs the
+healthcare demo reel from above; timings depend on the machine and on what else is running:
+```bash
+make onnx             # python -m scripts.export_onnx → models/patient.onnx, .int8.onnx, .onnx.json
+make benchmark        # python -m scripts.benchmark → reports/benchmark/benchmark.json + .md
+```
+
+**Confirm mode** (README confirm table; `reports/patient/confirm.json`): lower bound chosen on
+validation, then the test split once:
+```bash
+python -m training.simulate_confirm --model models/patient.pt --reports reports/patient
+python -m scripts.confirm_stats      # real answers from logs/confirmations.jsonl, after using confirm mode
+```
+
+**Browser demo** (local only; weights not to be shared until the ASL Citizen licence is checked):
+```bash
+make web              # cd web && npm install; export if needed; python -m scripts.serve_web
+```
+
 **Tests** (also run by `.github/workflows/tests.yml` on every push):
 ```bash
-pytest -q -rs        # checkpoint tests are skipped when models/*.pt are missing
+pytest -q -rs        # checkpoint tests skip without models/*.pt, the JS parity test without node
 ```

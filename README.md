@@ -25,8 +25,9 @@ flowchart LR
     B --> C["Segmentation<br/>one sign = one segment"]
     C --> D["Transformer<br/>classifier"]
     D --> E{"Threshold + margin<br/>tuned on validation"}
-    E -- "accepted" --> F["Grammar<br/>rule-based or LLM"]
-    E -- "unsure / background" --> X["nothing shown"]
+    E -- "accepted or<br/>'did you mean'" --> P["Patient confirms (confirm mode)<br/>top-3 + none of these"]
+    E -- "background / too unsure" --> X["nothing shown"]
+    P --> F["Grammar<br/>rule-based or LLM"]
     F --> G["Text on screen<br/>+ speech"]
 ```
 
@@ -113,6 +114,125 @@ still the top guess but at only 45-58 % (some of the probability goes to backgro
 sign came through: the first segment ran too long and was discarded, the next one was not
 confident enough.
 
+### Confirm mode: the patient confirms every word
+
+A wrong word in a hospital is worse than no word, so by default (for `models/patient.pt`) nothing
+goes into the sentence until the **patient confirms it**. After each sign, the top-3 signs are
+shown as big numbered buttons (keys **1 / 2 / 3**) plus **"None of these"** (key **0** / **N**):
+
+- **"You signed PAIN / HURT. Correct?"** when the decision rule accepted the sign;
+- **"Did you mean DOCTOR?"** when it was not sure enough (top guess between a lower bound of
+  **0.65** and the 0.70 threshold) instead of silently dropping it;
+- nothing when the top guess is the background class or below 0.65.
+
+Only confirmed words go into the sentence that staff see. Both live apps have it
+(`make patient`; `--no-confirm` turns it off, `--lower-bound` changes the bound), and so do the
+dashboard (sidebar toggle) and the browser demo. Every answer can be logged to
+`logs/confirmations.jsonl` (git-ignored; model labels, probabilities and the choice only, never
+video or landmarks); `python -m scripts.confirm_stats` summarises it, so accuracy with
+confirmation can be measured in real use.
+
+**Simulated on the test split** (`training/simulate_confirm.py`; unseen signers, assuming the
+patient picks the right sign when it is among the 3 options and "none of these" otherwise; the
+lower bound was chosen on the validation split, max correct with ≤ 10 % of background clips
+asking a question):
+
+| Test (225 sign + 118 background clips) | Without confirm | Confirm only | Confirm + "Did you mean" |
+|---|---|---|---|
+| Signs → correct word in the sentence | 78.7 % | 83.1 % | **85.8 %** |
+| Signs → wrong word in the sentence | 0.9 % | 0 % | **0 %** (only confirmed words) |
+| Signs with no question asked | | 16.9 % | 13.8 % |
+| Taps per sign (extra taps beyond one) | 0 | 0.87 (0.04) | **0.91 (0.05)** |
+| Background clips that ask a question | 7.6 % show a word | 7.6 % | 9.3 % |
+
+The right sign was option 1 in 98.5 % of the questions, option 2 or 3 in 1 %. Confirming
+removes wrong words (under the assumption above) and also keeps signs that the plain pipeline
+got only partly right (the right word plus a repeat or an extra word, or the right sign as the
+second or third guess); "Did you mean" adds 2.7 points for 0.04 more taps per sign. A lower bound of
+0.30 would reach 97 % on validation, but a quarter of the background clips would then ask a
+question, so it was not chosen. This is a simulation, not a study with patients.
+
+### Staff side: the "Patient conversation" page
+
+`streamlit run dashboard/app.py` (with `SIGN_OFFLINE=1` for offline mode) opens on a page for a
+patient and a member of staff at one screen:
+
+- **"PATIENT SAYS"** card: the patient's last sentence in very large white-on-black text, with
+  the signed words underneath; the patient signs on the webcam (or a recorded clip is uploaded)
+  and confirms each sign with the big buttons;
+- **"STAFF SAYS"** card: the staff reply in very large black-on-white text, typed in a reply box
+  or picked from quick replies (**Yes**, **No**, **Wait please**, **Interpreter is coming**,
+  **Point to where it hurts**);
+- a **Yes / No board** (👍 ✓ YES / 👎 ✗ NO) the patient can tap or point to when signing fails;
+- the **conversation history**, kept in the browser session only (never written to disk), with
+  a **Clear conversation** button.
+
+Accessibility: who is speaking is written out ("Patient says" / "Staff says"), not shown by
+colour alone; large buttons with a visible keyboard focus ring; the cards are ARIA live regions
+for screen readers. It works in offline mode (no cloud LLM, no online speech, no STUN server).
+
+## Performance
+
+`python -m scripts.benchmark` on a **MacBook Air (Apple M4, 16 GB), macOS 27.2.1**, Python
+3.12, PyTorch 2.15, ONNX Runtime 1.32 (full results: `reports/benchmark/`):
+
+| Measure | Result |
+|---|---|
+| MediaPipe landmarks (hands + pose, CPU) | 40.0 ms/frame median (p95 72.8) |
+| Preprocessing (features) | 0.32 ms per sign |
+| Model, PyTorch CPU / PyTorch MPS | 1.66 / 4.44 ms per sign |
+| Model, ONNX fp32 / ONNX int8 (CPU) | 2.88 / 2.25 ms per sign |
+| End of sign → word on screen (demo video, MPS) | 139 ms median (p95 446), of which compute 54 ms |
+| Model size: `.pt` / `.onnx` / int8 `.onnx` | 5.19 / 5.23 / **1.47 MB** |
+| Parameters | 1.29 M |
+| Peak RAM, whole live pipeline, PyTorch CPU | 1087 MB |
+| Peak RAM, whole live pipeline, ONNX int8 (no PyTorch loaded) | 943 MB |
+
+- **The bottleneck is MediaPipe, not the model:** the classifier takes 2-4 ms per sign, while
+  landmarks take 20-40 ms per frame (the Python Tasks API has no GPU delegate on macOS). On the
+  GPU (MPS) this small model is slower than on the CPU, because of the launch overhead.
+- **Latency** is measured from the end of each sign clip in the demo reel to the frame where
+  the word appears, plus the compute time spent on that frame. Most of it is the segmentation
+  rule waiting to be sure the sign has ended (hands still 0.4 s or out of view), not computation.
+- **Timings depend on what else is running.** This run had other apps busy in the background;
+  an earlier run on a quieter machine gave 18.9 ms/frame for MediaPipe, ~1 ms per sign for the
+  model and 94 ms median end-to-end. Peak RAM varies by ~100 MB between runs (median of 3).
+- **ONNX parity on the test split** (unseen signers; must match PyTorch within 0.5 points):
+
+  | Backend | Top-1 | Live correct | Wrong word | Background FP |
+  |---|---|---|---|---|
+  | PyTorch (`patient.pt`) | 94.2 % | 78.7 % | 0.9 % | 7.6 % |
+  | ONNX fp32 | 94.2 % | 78.7 % | 0.9 % | 7.6 % |
+  | ONNX int8 | 94.7 % | 78.7 % | 0.9 % | 7.6 % |
+
+  fp32 gives identical results; int8 gets one more test clip right (+0.44 points, within the
+  tolerance) and the same live numbers. Export: `make onnx` (`models/patient.onnx`,
+  `models/patient.int8.onnx` and `models/patient.onnx.json` with classes, labels and the tuned
+  rule; all git-ignored). The apps take an `.onnx` path in `--model` too.
+
+## Browser demo (local only)
+
+`web/` runs the whole pipeline **in the browser tab**: MediaPipe Tasks JS for landmarks,
+onnxruntime-web (WebAssembly) for `models/patient.onnx`, the same segmentation, decision rule
+and confirm mode, rule-based grammar and the browser's on-device voices. There is no server-side
+processing and no upload: the page's Content-Security-Policy only allows connections back to
+the local server, which hands out static files only.
+
+```bash
+make web        # npm install (first time), exports the ONNX model if missing, serves http://127.0.0.1:8080
+```
+
+The preprocessing is a JavaScript port of `core/preprocessing.py` (`web/features.js`);
+`tests/test_web_parity.py` checks with Node that it gives the same features, segmentation
+events and model outputs as Python on saved landmark clips (skipped when `node` is not installed).
+Tested in headless Chrome with a demo video as a fake camera: the three healthcare sentences
+came out right through the confirm prompts. Not benchmarked for speed.
+
+> **Not for publishing yet. Do NOT commit the .onnx file: the weights are trained on ASL
+> Citizen data and the license must be checked before sharing them.** `models/*.onnx` is in
+> `.gitignore`, and `scripts/serve_web.py` only listens on localhost (127.0.0.1 / ::1) and only
+> serves the page, the JS libraries, `patient.onnx` and the MediaPipe model files.
+
 ## Privacy
 
 - **On-device.** Camera frames go to MediaPipe on the same machine and are turned into landmarks
@@ -142,6 +262,11 @@ confident enough.
   (gTTS: always in the dashboard and `POST /speech`, and in the live apps if `pyttsx3` fails), and
   uploaded videos (`POST /translate/video`, deleted right after processing; don't use it for
   patients).
+- **Confirmation log:** confirm mode appends to `logs/confirmations.jsonl` on this machine
+  (sign labels, probabilities and the choice; no video or landmarks). The confirmed words are in
+  it, so treat the file as patient data; turn it off with `--no-log` or the dashboard toggle. The dashboard conversation history is kept in the browser
+  session only.
+- **Browser demo** (`make web`): MediaPipe and the model run in the tab; nothing is uploaded.
 - The API has no authentication and allows any origin (CORS `*`), even in offline mode: run it on
   `127.0.0.1`, or put it behind authentication and TLS before using it on a network.
 
@@ -156,7 +281,9 @@ confident enough.
   anything important another way (write it down, point to a picture, yes/no with a nod).
 - **Errors are possible:** on unseen signers ~79 % of healthcare signs come out right through
   the live pipeline, ~1 % come out as a different word, ~17 % produce nothing, and ~8 % of
-  non-sign movements produce a word. Results were measured on ASL Citizen webcam clips, not in a
+  non-sign movements produce a word. Confirm mode (on by default) lets the patient catch these:
+  ~86 % right in simulation, but only if the patient checks each word, and ~9 % of non-sign
+  movements still ask a question. Results were measured on ASL Citizen webcam clips, not in a
   hospital.
 - Isolated signs only, not continuous signing or ASL grammar (CSLR, e.g. CTC on How2Sign / PHOENIX);
   no facial expressions yet, which carry meaning in ASL (questions, negation, intensity).
@@ -208,7 +335,9 @@ validation split and stores it in the checkpoint.
 
 ### Run it
 ```bash
-make patient                                # healthcare model, offline mode
+make patient                                # healthcare model, offline mode, confirm mode
+make web                                    # browser demo on http://127.0.0.1:8080 (local only)
+make benchmark                              # speed / size / RAM / ONNX parity -> reports/benchmark/
 python -m inference.realtime_detection      # word level
 python -m inference.sentence_detection      # words → sentence → speech
 streamlit run dashboard/app.py              # web dashboard (model dropdown: patient / combined / benchmark)
