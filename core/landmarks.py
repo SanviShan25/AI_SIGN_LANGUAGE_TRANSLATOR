@@ -148,7 +148,11 @@ class LandmarkExtractor:
         pose is already in ``vec`` we instead assign the hand to the pose wrist
         (POSE_IDS index 5 = left, 6 = right) closest to its landmark 0. The label
         is only used as a fallback when no pose was detected.
+        A second detection lying on top of an already placed hand (MediaPipe sometimes
+        reports the same hand twice) is ignored instead of filling the other slot.
         """
+        if _is_duplicate(vec, arr):
+            return
         wrists = _pose_wrists(vec)
         if wrists is None:
             slot = LEFT_SLICE if label.lower().startswith("left") else RIGHT_SLICE
@@ -169,6 +173,33 @@ class LandmarkExtractor:
                     slot = _other(slot)              # old hand stays, newcomer takes the free slot
         vec[slot] = arr
         debug["hands"].append(arr.reshape(HAND_POINTS, 3))
+
+
+def _is_duplicate(vec: np.ndarray, arr: np.ndarray) -> bool:
+    """True if ``arr`` overlaps a hand already in ``vec`` (mean point distance < 30 % of hand size)."""
+    new = arr.reshape(HAND_POINTS, 3)[:, :2]
+    for sl in (LEFT_SLICE, RIGHT_SLICE):
+        if np.any(vec[sl]):
+            old = vec[sl].reshape(HAND_POINTS, 3)[:, :2]
+            size = max(float(np.linalg.norm(old[9] - old[0])), 1e-3)
+            if float(np.linalg.norm(new - old, axis=1).mean()) < 0.3 * size:
+                return True
+    return False
+
+
+def framing_hint(vec: np.ndarray) -> str | None:
+    """Advice when the camera view is much tighter than the training videos (which show
+    the upper body to about the waist, shoulders at ~50-75 % of the image height)."""
+    pose = vec[POSE_SLICE].reshape(len(POSE_IDS), 3)
+    if not (np.any(pose[1]) and np.any(pose[2])):
+        return "Show your upper body: move back so head, shoulders and chest are visible"
+    sh_y = float((pose[1, 1] + pose[2, 1]) / 2)
+    sw = float(np.linalg.norm(pose[1, :2] - pose[2, :2]))
+    if sh_y > 0.8:
+        return "Move back or lower/tilt the camera: your chest and resting hands should be visible"
+    if sw > 0.55:
+        return "Move back a little: you are too close to the camera"
+    return None
 
 
 def _other(slot: slice) -> slice:

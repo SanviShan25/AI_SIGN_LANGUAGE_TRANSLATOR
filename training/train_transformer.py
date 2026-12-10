@@ -103,8 +103,10 @@ class LandmarkDataset(Dataset):
         self.augment = augment
         self.rng = np.random.default_rng(seed)
         self.seq_len = CFG.features.seq_len
+        self.drop_off = CFG.features.drop_offscreen_arms
+        self.framing = CFG.train.framing_aug
         # cache the deterministic features for val/test
-        self.cache = None if augment else [raw_to_features(r, self.seq_len) for r in self.raw]
+        self.cache = None if augment else [raw_to_features(r, self.seq_len, self.drop_off) for r in self.raw]
 
     def __len__(self):
         return len(self.y)
@@ -113,9 +115,9 @@ class LandmarkDataset(Dataset):
         if self.cache is not None:
             x = self.cache[i]
         else:
-            x = raw_to_features(augment_raw(self.raw[i], self.rng), self.seq_len)
+            x = raw_to_features(augment_raw(self.raw[i], self.rng, self.framing), self.seq_len, self.drop_off)
             if x is None:  # augmentation removed every hand frame - fall back to original
-                x = raw_to_features(self.raw[i], self.seq_len)
+                x = raw_to_features(self.raw[i], self.seq_len, self.drop_off)
         return torch.from_numpy(x), self.y[i]
 
 
@@ -152,10 +154,16 @@ def main():
     ap.add_argument("--batch-size", type=int, default=CFG.train.batch_size)
     ap.add_argument("--lr", type=float, default=CFG.train.lr)
     ap.add_argument("--min-samples", type=int, default=6, help="drop classes with fewer clips")
+    ap.add_argument("--robust-framing", action="store_true",
+                    help="for webcam use: train with tight-framing augmentation and ignore "
+                         "off-screen arm points (saved in the checkpoint)")
     args = ap.parse_args()
 
     tc = CFG.train
     tc.epochs, tc.batch_size, tc.lr = args.epochs, args.batch_size, args.lr
+    if args.robust_framing:
+        tc.framing_aug = True
+        CFG.features.drop_offscreen_arms = True
     torch.manual_seed(tc.seed)
     np.random.seed(tc.seed)
 

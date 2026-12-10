@@ -42,6 +42,9 @@ POSE_IDS = [0, 11, 12, 13, 14, 15, 16]
 # pairs swapped when we mirror an example (indices inside POSE_IDS)
 POSE_MIRROR_PAIRS = [(1, 2), (3, 4), (5, 6)]
 
+# "nothing / not a sign" class: trained like any class, never output as a word
+BACKGROUND_LABEL = "_none"
+
 LEFT_SLICE = slice(0, HAND_POINTS * 3)
 RIGHT_SLICE = slice(HAND_POINTS * 3, HAND_POINTS * 6)
 POSE_SLICE = slice(HAND_POINTS * 6, HAND_POINTS * 6 + len(POSE_IDS) * 3)
@@ -52,6 +55,9 @@ RAW_DIM = HAND_POINTS * 6 + len(POSE_IDS) * 3  # 147
 class FeatureConfig:
     seq_len: int = 48            # every clip is resampled to this many frames
     min_frames: int = 8          # clips shorter than this (after trimming) are dropped
+    # ignore pose elbows/wrists that lie outside the image (MediaPipe only guesses them).
+    # Off by default so older checkpoints keep their exact behaviour; stored in each checkpoint.
+    drop_offscreen_arms: bool = False
 
 
 @dataclass
@@ -75,15 +81,28 @@ class TrainConfig:
     test_size: float = 0.15
     seed: int = 42
     num_workers: int = 0
+    # simulate tight webcam framing during training: idle hand missing, hands below a
+    # random line under the shoulders invisible, arm points missing (see preprocessing)
+    framing_aug: bool = False
 
 
 @dataclass
 class InferenceConfig:
-    confidence_threshold: float = 0.55
+    # rejection: a word is accepted only if top-1 prob >= confidence_threshold AND
+    # (top-1 - top-2) >= margin AND top-1 is not the background class
+    confidence_threshold: float = 0.8
+    margin: float = 0.3
+    # segmentation: frame counts and per-frame motion are defined at 30 fps (REFERENCE_FPS);
+    # the recogniser rescales them to the measured camera frame rate
     idle_frames_to_end_sign: int = 6     # hands gone this many frames -> sign finished
-    idle_frames_to_end_sentence: int = 45  # ~1.5 s of no hands -> sentence finished
-    max_sign_frames: int = 90            # force a prediction if a sign runs this long
+    idle_frames_to_end_sentence: int = 45  # ~1.5 s with no hands / hands resting -> sentence finished
+    still_frames_to_end_sign: int = 12   # ~0.4 s of (almost) no hand motion -> sign finished
+    still_motion: float = 0.025          # shoulder widths / frame (smoothed) below which hands are "still"
+    motion_smoothing: float = 0.5        # EMA weight of the newest frame's motion
+    min_hand_travel: float = 0.15        # discard segments whose hands moved less (shoulder widths)
+    max_sign_frames: int = 90            # longer segments are discarded, not predicted
     min_sign_frames: int = 8
+    pre_roll_frames: int = 4             # frames kept from just before motion starts
 
 
 @dataclass

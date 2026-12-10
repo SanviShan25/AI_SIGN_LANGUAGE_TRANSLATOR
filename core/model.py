@@ -8,7 +8,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 
-from core.config import CHECKPOINT_PATH, Config, FeatureConfig, ModelConfig
+from core.config import BACKGROUND_LABEL, CHECKPOINT_PATH, Config, FeatureConfig, ModelConfig
 from core.preprocessing import FEATURE_DIM, raw_to_features
 
 
@@ -66,9 +66,14 @@ class Predictor:
         self.model.load_state_dict(ckpt["state_dict"])
         self.model.to(self.device).eval()
 
+    @property
+    def sign_classes(self) -> list[str]:
+        """Classes that can be output as words (everything except the background class)."""
+        return [c for c in self.classes if c != BACKGROUND_LABEL]
+
     @torch.no_grad()
     def predict_proba(self, raw: np.ndarray) -> np.ndarray | None:
-        feats = raw_to_features(raw, self.feat_cfg.seq_len)
+        feats = raw_to_features(raw, self.feat_cfg.seq_len, self.feat_cfg.drop_offscreen_arms)
         if feats is None:
             return None
         x = torch.from_numpy(feats)[None].to(self.device)

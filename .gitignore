@@ -18,3 +18,6 @@ reports/split.json
 *.crdownload
 reports/**/*.png
 reports/**/split.json
+
+# live debug dumps (inference --debug)
+debug_segments/

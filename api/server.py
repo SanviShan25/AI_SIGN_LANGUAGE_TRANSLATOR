@@ -78,7 +78,7 @@ def health():
 
 @app.get("/classes")
 def classes():
-    return {"classes": predictor().classes}
+    return {"classes": predictor().sign_classes}
 
 
 @app.post("/translate/video")

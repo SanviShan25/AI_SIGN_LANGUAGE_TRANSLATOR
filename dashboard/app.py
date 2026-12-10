@@ -49,18 +49,22 @@ st.sidebar.title("🤟 Sign Translator")
 predictor = None
 try:
     predictor = load_predictor()
-    st.sidebar.success(f"Model loaded: {len(predictor.classes)} signs")
+    st.sidebar.success(f"Model loaded: {len(predictor.sign_classes)} signs")
     st.sidebar.caption(f"checkpoint: {model_path().name}")
     if predictor.metrics.get("val_acc") is not None:
         st.sidebar.metric("Validation accuracy", f"{predictor.metrics['val_acc']:.1%}")
     with st.sidebar.expander("Known signs"):
-        st.write(", ".join(predictor.classes))
+        st.write(", ".join(predictor.sign_classes))
 except Exception as e:
     st.sidebar.error(f"No model: {e}")
 
 st.sidebar.caption(f"LLM provider: **{_pick_provider()}** (set SIGN_LLM_PROVIDER / API key)")
 CFG.inference.confidence_threshold = st.sidebar.slider(
-    "Confidence threshold", 0.1, 0.95, CFG.inference.confidence_threshold, 0.05)
+    "Confidence threshold", 0.1, 0.99, CFG.inference.confidence_threshold, 0.05,
+    help="Minimum top-1 probability to accept a word.")
+CFG.inference.margin = st.sidebar.slider(
+    "Margin (top-1 minus top-2)", 0.0, 0.9, CFG.inference.margin, 0.05,
+    help="Reject a word when the second guess is this close.")
 speak_out = st.sidebar.toggle("Speak result", value=True)
 
 live_tab, upload_tab, gloss_tab, report_tab = st.tabs(
@@ -81,13 +85,14 @@ with live_tab:
         st.warning("Install `streamlit-webrtc` and `av` for live webcam in the browser, "
                    "or run `python -m inference.sentence_detection` locally.")
     else:
-        from core.landmarks import draw_landmarks
-        from core.recognizer import StreamingRecognizer
+        from core.landmarks import draw_landmarks, framing_hint
+        from core.recognizer import FpsMeter, StreamingRecognizer
 
         class Processor(VideoProcessorBase):
             def __init__(self):
                 self.ex = new_extractor()
                 self.rec = StreamingRecognizer(predictor.predict, CFG.inference)
+                self.meter = FpsMeter()
                 self.lock = threading.Lock()
                 self.finished: list[list[str]] = []
 
@@ -95,10 +100,16 @@ with live_tab:
                 img = frame.to_ndarray(format="bgr24")
                 vec, dbg = self.ex.process(img)
                 with self.lock:
+                    self.rec.fps = self.meter.tick()
                     for ev in self.rec.push(vec):
                         if ev.kind == "sentence_end" and ev.words:
                             self.finished.append(ev.words)
                 out = draw_landmarks(img, dbg)[:, ::-1].copy()
+                hint = framing_hint(vec)
+                if hint:
+                    import cv2
+                    cv2.putText(out, hint, (10, out.shape[0] - 15), cv2.FONT_HERSHEY_SIMPLEX, 0.5,
+                                (0, 165, 255), 2)
                 return av.VideoFrame.from_ndarray(out, format="bgr24")
 
         c1, c2 = st.columns([3, 2])
@@ -108,8 +119,8 @@ with live_tab:
                                   media_stream_constraints={"video": True, "audio": False},
                                   rtc_configuration={"iceServers": [{"urls": ["stun:stun.l.google.com:19302"]}]})
         with c2:
-            st.markdown("**How to use:** sign a word, drop hands briefly, sign the next. "
-                        "Keep hands down ~1.5 s to finish the sentence.")
+            st.markdown("**How to use:** sign a word, then hold still (~0.4 s) or drop your hands, "
+                        "sign the next. Keep hands down or resting ~1.5 s to finish the sentence.")
             status, gloss_box, sent_box = st.empty(), st.empty(), st.empty()
             if "live_history" not in st.session_state:
                 st.session_state.live_history = []
