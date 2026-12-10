@@ -7,13 +7,18 @@
     python -m data_collection.extract_landmarks --src datasets/ASL_CITIZEN --out datasets/asl_citizen_landmarks --workers 4
 
 --src can be
+  * --offline                  : no network at all: split CSVs from the cache in
+                                 datasets/asl_citizen_meta/, videos only from --raw (missing ones are
+                                 reported, not fetched). Use it to re-link after moving the project:
+                                     python -m scripts.prepare_asl_citizen --offline --map delay=POSTPONE what=WHAT1+WHAT2
   * the official URL (default): the 46 GB zip is NOT downloaded; its table of contents is
     read with HTTP range requests and only the needed videos are fetched (~0.55 MB each)
     into --raw. Re-running skips videos that are already there.
   * a local ASL_Citizen.zip    : the needed videos are extracted into --raw
   * an unzipped folder         : containing splits/*.csv and videos/ - videos are only linked
 
-Output: --out/<gloss>/<video>.mp4 symlinks (lowercase gloss names, matching the class
+Output: --out/<gloss>/<video>.mp4 symlinks, relative so they survive moving the project
+(existing broken or absolute links are repaired; lowercase gloss names, matching the class
 names in --classes-from, i.e. the WLASL classes), plus --out/splits.json with the
 official signer-independent split of every video ("<gloss>/<stem>": train|val|test),
 which extract_landmarks copies next to the landmarks and training respects.
@@ -44,10 +49,24 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from core.config import DATASETS_DIR, LANDMARK_DIR
+from scripts.links import make_link, needs_relink
 
 OFFICIAL_URL = ("https://download.microsoft.com/download/b/8/8/"
                 "b88c0bae-e6c1-43e1-8726-98cf5af36ca4/ASL_Citizen.zip")
 SPLITS = ("train", "val", "test")
+META_DIR = DATASETS_DIR / "asl_citizen_meta"   # cached official split CSVs (~4 MB)
+RAW_DIR = DATASETS_DIR / "asl_citizen_raw"
+
+
+def ensure_meta(meta_dir: Path = META_DIR) -> Path:
+    """Cache the official split CSVs (metadata only, no videos) in meta_dir; returns meta_dir."""
+    if not all((meta_dir / f"{s}.csv").exists() for s in SPLITS):
+        print("Fetching ASL Citizen split CSVs (metadata only) ...")
+        src = Source(OFFICIAL_URL)
+        meta_dir.mkdir(parents=True, exist_ok=True)
+        for s in SPLITS:
+            (meta_dir / f"{s}.csv").write_bytes(src.zip.read(src.members[f"{s}.csv"]))
+    return meta_dir
 
 
 # ------------------------------------------------------------ remote zip
@@ -128,18 +147,26 @@ def fetch_member(raw: HTTPRangeFile, info: zipfile.ZipInfo) -> bytes:
 
 # ---------------------------------------------------------------- sources
 class Source:
-    """Uniform access to the split CSVs and videos of a URL, zip or folder."""
+    """Uniform access to the split CSVs and videos of a URL, zip, folder or the offline cache."""
 
-    def __init__(self, src: str):
+    def __init__(self, src: str, offline_raw: Path | None = None):
         self.folder = self.zip = self.remote = None
+        self.splits_dir = self.videos_dir = None
         p = Path(src).expanduser()
-        if src.startswith(("http://", "https://")):
+        if offline_raw is not None:  # cached CSVs + already-downloaded videos, never the network
+            self.folder = self.splits_dir = Path(src)
+            self.videos_dir = offline_raw
+            if not all((self.splits_dir / f"{s}.csv").exists() for s in SPLITS):
+                raise SystemExit(f"--offline: no cached split CSVs in {self.splits_dir}; "
+                                 "run once without --offline (fetches only metadata)")
+        elif src.startswith(("http://", "https://")):
             self.remote = HTTPRangeFile(src)
             self.zip = zipfile.ZipFile(self.remote)
         elif p.is_dir():
             self.folder = p if (p / "splits").is_dir() else p / "ASL_Citizen"
             if not (self.folder / "splits").is_dir():
                 raise SystemExit(f"No splits/ folder in {p}")
+            self.splits_dir, self.videos_dir = self.folder / "splits", self.folder / "videos"
         elif p.is_file():
             self.zip = zipfile.ZipFile(p)
         else:
@@ -150,23 +177,23 @@ class Source:
 
     def split_rows(self, split: str) -> list[dict]:
         if self.folder:
-            text = (self.folder / "splits" / f"{split}.csv").read_text(encoding="utf-8-sig")
+            text = (self.splits_dir / f"{split}.csv").read_text(encoding="utf-8-sig")
         else:
             text = self.zip.read(self.members[f"{split}.csv"]).decode("utf-8-sig")
         return list(csv.DictReader(io.StringIO(text)))
 
     def video_size(self, name: str) -> int:
         if self.folder:
-            return (self.folder / "videos" / name).stat().st_size
+            return (self.videos_dir / name).stat().st_size
         return self.members[name].compress_size
 
     def has_video(self, name: str) -> bool:
-        return (self.folder / "videos" / name).exists() if self.folder else name in self.members
+        return (self.videos_dir / name).exists() if self.folder else name in self.members
 
     def materialise(self, name: str, raw_dir: Path) -> Path:
         """Path of a local copy of the video (fetched/extracted into raw_dir if needed)."""
         if self.folder:
-            return (self.folder / "videos" / name).resolve()
+            return self.videos_dir / name
         dst = raw_dir / name
         if dst.exists():
             return dst.resolve()
@@ -213,7 +240,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--src", default=OFFICIAL_URL, help="URL, ASL_Citizen.zip or unzipped folder")
     ap.add_argument("--out", type=Path, default=DATASETS_DIR / "ASL_CITIZEN")
-    ap.add_argument("--raw", type=Path, default=DATASETS_DIR / "asl_citizen_raw",
+    ap.add_argument("--offline", action="store_true",
+                    help="no network: cached split CSVs + videos already in --raw (to re-link)")
+    ap.add_argument("--raw", type=Path, default=RAW_DIR,
                     help="where fetched/extracted videos are stored (URL/zip sources)")
     ap.add_argument("--classes", nargs="*", help="class names (default: folders in --classes-from)")
     ap.add_argument("--classes-from", type=Path, default=LANDMARK_DIR,
@@ -234,8 +263,12 @@ def main():
             raise SystemExit(f"--map expects class=GLOSS, got {item!r}")
         overrides[c.strip().lower()] = [g.strip() for g in gl.split("+") if g.strip()]
 
-    print("Reading ASL Citizen metadata from", args.src)
-    src = Source(args.src)
+    if args.offline:
+        print("Offline: split CSVs from", META_DIR, "| videos from", args.raw)
+        src = Source(str(META_DIR), offline_raw=args.raw)
+    else:
+        print("Reading ASL Citizen metadata from", args.src)
+        src = Source(args.src)
     rows = [(split, r) for split in SPLITS for r in src.split_rows(split)]
     glosses = {r["Gloss"] for _, r in rows}
     matches = match_glosses(classes, glosses, overrides, args.variants)
@@ -258,6 +291,8 @@ def main():
     if args.dry_run:
         return
 
+    if args.offline and len(present) < len(selected):
+        print(f"--offline: {len(selected) - len(present)} videos are not in {args.raw} and are skipped")
     if src.folder is None:
         args.raw.mkdir(parents=True, exist_ok=True)
         free = shutil.disk_usage(args.raw).free
@@ -270,15 +305,13 @@ def main():
         cls = gloss_to_class[r["Gloss"]]
         dst = args.out / cls / name
         key = f"{cls}/{Path(name).stem}"
-        if dst.is_symlink() or dst.exists():
+        if (dst.is_symlink() or dst.exists()) and not needs_relink(dst):
             return key, split, "already there"
         try:
             target = src.materialise(name, args.raw)
         except Exception as e:  # noqa: BLE001 - report and continue
             return key, split, f"error: {e}"
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.symlink_to(target)
-        return key, split, "linked"
+        return key, split, make_link(dst, target)
 
     try:
         from tqdm import tqdm

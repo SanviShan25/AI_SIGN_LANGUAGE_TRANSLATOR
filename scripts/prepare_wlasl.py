@@ -20,6 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 from core.config import WLASL_DIR
+from scripts.links import make_link, needs_relink
 
 
 def needs_trim(inst: dict) -> bool:
@@ -81,7 +82,7 @@ def main():
                 continue
             seen.add(vid)
             dst = args.out / gloss / f"{vid}.mp4"
-            if dst.exists() or dst.is_symlink():
+            if (dst.exists() or dst.is_symlink()) and not needs_relink(dst):
                 stats["already there"] += 1
                 continue
             dst.parent.mkdir(parents=True, exist_ok=True)
@@ -89,8 +90,7 @@ def main():
                 ok = trim_video(video, dst, inst.get("frame_start", 1), inst.get("frame_end", -1))
                 stats["trimmed copy" if ok else "trim failed"] += 1
             else:
-                dst.symlink_to(video)
-                stats["symlinked"] += 1
+                stats[make_link(dst, video)] += 1
 
     classes = [p for p in args.out.iterdir() if p.is_dir()] if args.out.exists() else []
     n_videos = sum(1 for c in classes for _ in c.glob("*.mp4"))

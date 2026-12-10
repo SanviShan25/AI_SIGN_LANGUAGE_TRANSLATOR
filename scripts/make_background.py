@@ -30,7 +30,7 @@ from pathlib import Path
 import numpy as np
 
 from core.config import (BACKGROUND_LABEL, CFG, DATASETS_DIR, HAND_POINTS, LANDMARK_DIR, LEFT_SLICE,
-                         REPORTS_DIR, RIGHT_SLICE)
+                         REPORTS_DIR, RIGHT_SLICE, data_path)
 from core.motion import body_scale, clip_motion
 from core.preprocessing import hands_present
 
@@ -46,7 +46,7 @@ def source_splits(roots: list[Path], fallback_split: Path) -> dict[str, str]:
         sp = json.loads(fallback_split.read_text())
         for part in ("train", "val", "test"):
             for f, _ in sp.get(part, []):
-                out[os.path.realpath(f)] = part
+                out[os.path.realpath(data_path(f))] = part
     for root in roots:
         sj = root / "splits.json"
         if sj.exists():
